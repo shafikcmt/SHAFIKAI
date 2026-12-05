@@ -15,11 +15,11 @@ Next.js + TypeScript + Tailwind + shadcn/ui · Django + DRF · Celery + Redis ·
 Modular Django monolith. No microservices unless an isolation boundary needs it.
 
 ## Commands
-(fill in during M0; keep this section accurate)
-- API tests: `cd apps/api && pytest`
-- API lint: `cd apps/api && ruff check .`
+(keep this section accurate; full steps in `docs/LOCAL_SETUP.md`)
+- API tests: `cd apps/api && pytest` (needs Postgres + Redis)
+- API lint: `cd apps/api && ruff check . && ruff format --check .`
 - Web: `cd apps/web && npm run lint && npm run typecheck && npm test`
-- E2E: `cd apps/web && npx playwright test`
+- E2E: `cd apps/web && npx playwright test --trace off` (API must be running on :8000)
 - Stack: `docker compose -f infra/docker-compose.yml up --build`
 
 ## Hard rules
