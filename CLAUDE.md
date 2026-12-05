@@ -1,0 +1,42 @@
+# CLAUDE.md — Shafik AI
+
+## Product
+Cloud-first Personal AI Agent, sold by subscription (Free / Starter / Pro; BDT + USD).
+Clients: web (Next.js) first, Telegram later, Windows desktop (Tauri thin client) later.
+Brand name is configurable (`APP_BRAND_NAME`); do not hardcode "Nexora" or any brand.
+
+## Source of truth
+- `docs/ARCHITECTURE.md` — system design
+- `docs/ROADMAP.md` — milestones and acceptance criteria
+Keep docs in sync with code. Record big decisions in `docs/adr/NNNN-title.md`.
+
+## Stack
+Next.js + TypeScript + Tailwind + shadcn/ui · Django + DRF · Celery + Redis · PostgreSQL + pgvector · LiteLLM (behind our own gateway interface) · LangGraph (from M3) · Docker Compose · GitHub Actions.
+Modular Django monolith. No microservices unless an isolation boundary needs it.
+
+## Commands
+(fill in during M0; keep this section accurate)
+- API tests: `cd apps/api && pytest`
+- API lint: `cd apps/api && ruff check .`
+- Web: `cd apps/web && npm run lint && npm run typecheck && npm test`
+- E2E: `cd apps/web && npx playwright test`
+- Stack: `docker compose -f infra/docker-compose.yml up --build`
+
+## Hard rules
+1. Work on a feature branch per milestone (`feat/mN-short-name`). Never commit to `main`.
+2. Never merge, deploy, open a PR, or enable real payments without the owner's explicit OK.
+3. No secrets in git, logs, test fixtures, or the browser bundle. Use `.env` (gitignored); update `.env.example` with placeholders only.
+4. Django owns auth, permissions, tenant isolation, billing, and usage limits. The browser never talks to an AI provider directly and never sees provider keys.
+5. Every DB query on tenant data is scoped by workspace. Add a test proving cross-workspace access is denied for every new endpoint.
+6. AI calls go through `ai_gateway` only. Every call: budget check before, usage event after, provider + model recorded.
+7. Never silently fall back from a BYOK/free model to a platform-paid model.
+8. Tests use the deterministic MockProvider. No live AI API calls in CI.
+9. Agent tools: read-only by default. Anything that writes, sends, spends, or touches the PC needs an approval gate. No arbitrary shell execution.
+10. UUID primary keys, timezone-aware timestamps, idempotency keys on webhooks and payments, money stored as integer minor units with currency.
+11. Do not claim tests pass unless you ran them in this session. Report failures honestly.
+12. Deploys happen only through GitHub Actions, never by manual server commands.
+
+## Style
+- Python: ruff, type hints, small apps under `apps/api/<module>/`.
+- TS: strict mode, server components by default, API calls through `packages/api-client`.
+- Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).

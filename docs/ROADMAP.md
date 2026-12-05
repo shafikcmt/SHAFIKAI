@@ -1,0 +1,72 @@
+# Roadmap — Shafik AI
+
+One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when every acceptance item passes in CI and the owner approves the merge.
+
+## M0 — Foundation
+- [ ] Monorepo layout per ARCHITECTURE.md; placeholder READMEs for future folders
+- [ ] `docker compose up` starts db (pgvector), redis, api, worker, web; only api/web published on 127.0.0.1
+- [ ] Custom `accounts.User` (UUID) in first migration; `migrate` works on empty DB
+- [ ] `GET /api/health/` returns `{"status":"ok","db":"ok","redis":"ok"}`
+- [ ] Celery ping task runs
+- [ ] MockProvider returns identical output + token counts for identical input
+- [ ] Next.js home page shows API health
+- [ ] pytest, Vitest, one Playwright smoke test pass; ruff, eslint, tsc clean
+- [ ] GitHub Actions CI green
+- [ ] `docs/LOCAL_SETUP.md` commands verified
+
+## M1 — Accounts and workspaces
+- [ ] Sign up, login, logout, password reset (console email in dev)
+- [ ] Session cookie + CSRF; login rate-limited
+- [ ] Personal workspace auto-created on signup; roles model ready
+- [ ] Every tenant endpoint scoped; cross-workspace access test returns 404
+- [ ] AuditEvent written for auth events (no secrets in payload)
+- [ ] Dashboard shell (sidebar, settings page)
+
+## M2 — Chat and model gateway
+- [ ] Create/list/delete conversations; messages persisted
+- [ ] SSE streaming with cancel; errors shown cleanly
+- [ ] LiteLLM adapter for at least one real provider, enabled only by env flag
+- [ ] BYOK: user saves an API key (encrypted), can test and delete it
+- [ ] Model registry + per-plan default model
+- [ ] Usage: reservation before call, settlement after, provider + model + tokens recorded
+- [ ] Daily/monthly limit blocks requests with a clear message (tested with MockProvider)
+- [ ] Markdown + code rendering sanitized (XSS test)
+
+## M3 — Personal Agent
+- [ ] LangGraph runtime with Personal Agent; step and cost caps per run
+- [ ] Persona settings (name, personality, language Bangla/English)
+- [ ] Memory: agent proposes saves, user can view/edit/export/delete; pgvector retrieval scoped to workspace
+- [ ] Tools: web search (read), reminders (write, approval), notes
+- [ ] Approval UI for non-read tools
+- [ ] Daily digest job (Celery beat) with on/off toggle
+- [ ] Tests: no memory leak across workspaces; tool risk policy enforced
+
+## M4 — Subscriptions (sandbox only)
+- [ ] Plan + entitlements (Free/Starter/Pro) configurable in admin, BDT and USD prices
+- [ ] Billing provider interface; SSLCOMMERZ sandbox + Paddle sandbox adapters
+- [ ] Idempotent, signature-verified payment webhooks with replay protection
+- [ ] Subscription states: trial, active, past_due (grace), canceled
+- [ ] Append-only credit ledger; balance never negative (DB constraint + test)
+- [ ] `docs/COST_AND_PRICING.md` with measured cost per user and chosen prices
+- [ ] `BILLING_MODE=live` only after owner approval
+
+## M5 — Voice
+- [ ] Push-to-talk in browser, visible mic indicator, no always-on recording
+- [ ] Pluggable STT/TTS adapters; Bangla + English tested
+- [ ] Voice minutes metered and limited per plan
+
+## M6 — Telegram and email
+- [ ] Link Telegram account to workspace (one-time code)
+- [ ] Webhook secret verified; idempotent update handling
+- [ ] Chat with Personal Agent from Telegram, same limits
+- [ ] Transactional email (Resend/SMTP) for signup, receipts, digest
+
+## M7 — Windows desktop (Tauri)
+- [ ] Packaging proof of concept (signed installer plan documented)
+- [ ] Login via browser handoff; uses cloud API only
+- [ ] Global hotkey, floating bar, push-to-talk
+- [ ] Allowlisted local actions (open app, media control) each behind user permission
+- [ ] Device activation + revoke; plan device limit
+
+## Later
+Developer Agent (GitHub read-only first), Business Agent (mock adapters first), WhatsApp Business, organizations/teams, enterprise, public beta hardening (load + security testing, backup restore drill).
