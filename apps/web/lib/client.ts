@@ -83,4 +83,25 @@ export type Approval = {
 export type AgentRun = { id: string; conversation_id: string; status: string; reply: string; approvals: Approval[] };
 export type Digest = { id: string; content: string; created_at: string };
 
+export type Plan = {
+  code: string;
+  name: string;
+  prices: { BDT: number; USD: number };
+  entitlements: { daily_tokens: number; monthly_tokens: number; daily_messages: number; monthly_credits: number };
+};
+export type Billing = {
+  billing_mode: string;
+  effective_plan: string;
+  subscription: {
+    plan: string;
+    status: "trial" | "active" | "past_due" | "canceled";
+    trial_ends_at: string | null;
+    current_period_end: string | null;
+    grace_ends_at: string | null;
+    cancel_at_period_end: boolean;
+  } | null;
+  credit_balance: number;
+  payments: { amount_minor: number; currency: string; status: string; plan: string; created_at: string }[];
+};
+
 export type Me = { id: string; email: string; first_name: string; workspaces: { id: string; name: string }[] };

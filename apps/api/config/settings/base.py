@@ -96,9 +96,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_THROTTLE_RATES": {
-        "login": "5/min",
-        "signup": "10/hour",
-        "password_reset": "5/hour",
+        "login": os.environ.get("THROTTLE_LOGIN", "5/min"),
+        "signup": os.environ.get("THROTTLE_SIGNUP", "10/hour"),
+        "password_reset": os.environ.get("THROTTLE_PASSWORD_RESET", "5/hour"),
     },
 }
 

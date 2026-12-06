@@ -56,3 +56,9 @@ export AI_ALLOW_LIVE_CALLS=true   # plus OPENAI_API_KEY / ANTHROPIC_API_KEY for 
 ```
 Users can instead save their own key in Settings (BYOK). Dev derives an encryption key automatically;
 production requires `FIELD_ENCRYPTION_KEY`.
+
+## Billing sandbox (M4)
+Default is `BILLING_MODE=disabled`. For local testing set `BILLING_MODE=sandbox` (dev settings enable the mock
+provider): Billing page -> Choose a plan -> "Sandbox checkout" -> simulate success/failure. No real money moves.
+The dev simulator is available only with `DEBUG` and the mock provider, and signs a real webhook internally.
+Signup/login rate limits can be raised for local e2e runs with `THROTTLE_SIGNUP=1000/hour`.

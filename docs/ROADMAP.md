@@ -42,13 +42,13 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] Tests: no memory leak across workspaces; tool risk policy enforced
 
 ## M4 — Subscriptions (sandbox only)
-- [ ] Plan + entitlements (Free/Starter/Pro) configurable in admin, BDT and USD prices
-- [ ] Billing provider interface; SSLCOMMERZ sandbox + Paddle sandbox adapters
-- [ ] Idempotent, signature-verified payment webhooks with replay protection
-- [ ] Subscription states: trial, active, past_due (grace), canceled
-- [ ] Append-only credit ledger; balance never negative (DB constraint + test)
-- [ ] `docs/COST_AND_PRICING.md` with measured cost per user and chosen prices
-- [ ] `BILLING_MODE=live` only after owner approval
+- [x] Plan + entitlements (Free/Starter/Pro) configurable in admin, BDT and USD prices
+- [x] Billing provider interface; SSLCOMMERZ sandbox + Paddle sandbox adapters (**unit-tested with local signatures and mocked HTTP; not yet run against the real sandboxes**)
+- [x] Idempotent, signature-verified payment webhooks with replay protection
+- [x] Subscription states: trial, active, past_due (grace), canceled
+- [x] Append-only credit ledger; balance never negative (DB constraint + test)
+- [ ] `docs/COST_AND_PRICING.md` with measured cost per user and chosen prices (doc exists with method and provisional prices; **no cost has been measured**)
+- [x] `BILLING_MODE=live` only after owner approval (enforced: `live` is refused by settings)
 
 ## M5 — Voice
 - [ ] Push-to-talk in browser, visible mic indicator, no always-on recording
