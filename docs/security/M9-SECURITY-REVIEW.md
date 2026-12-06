@@ -33,7 +33,7 @@ penetration test (release gate G18 stays FAIL).** Severity is reported as found;
 | ID | Sev | Risk |
 |---|---|---|
 | R1 | Medium | No strict `script-src` CSP (needs per-request nonces via `proxy.ts`). XSS defence relies on sanitized Markdown (tested) and React escaping. |
-| R2 | **Medium-High for public** | **No email verification.** Anyone can register someone else's address (squatting / free-trial farming; the victim then can't sign up). Must be fixed before public beta. |
+| R2 | **Medium-High for public** | **No email verification.** Anyone can register someone else's address (squatting / free-trial farming; the victim then can't sign up). Must be fixed before public beta. **M9.1: mitigated for private beta only** (invite bound to one email, single-use, server-enforced) — NOT fixed. |
 | R3 | Medium | BYOK uses a single Fernet key; no rotation (`MultiFernet`) and losing the key makes every stored BYOK key unrecoverable (back it up separately — see runbook). |
 | R4 | Medium | Django admin has password-only auth (no MFA). Restrict by network/VPN and use a long unique password. |
 | R5 | Medium | Prompt injection through web-search/memory content can *propose* actions; mitigated by approval gates but a user can be socially engineered into approving. |
@@ -42,4 +42,17 @@ penetration test (release gate G18 stays FAIL).** Severity is reported as found;
 | R8 | Low | Concurrent SSE streams per user are not capped (worker exhaustion by one user is plan-limited but not rate-limited per stream). |
 | R9 | Low | Audit log is not tamper-evident and has no retention policy; no account-deletion/data-export flow (privacy obligations before public launch). |
 | R10 | Low | Rust: 4 "unmaintained" advisories (`chrono`, `zbus_names`, `zvariant`, `zvariant_derive`) via Tauri/keyring on **Linux** only; no known vulnerabilities (cargo audit). |
-| R11 | Info | No security monitoring/alerting or error tracking is wired up. |
+| R11 | Info | No security monitoring/alerting or error tracking is wired up. **M9.1: code in place** (Sentry opt-in + scrubber, `/api/health/` db/redis/migrations/worker, uptime workflow) but **not verified against a real Sentry project or the live uptime workflow** (schedules only run from the default branch after merge). |
+
+## M9.1 status update (private beta)
+
+Findings S01–S12 keep their M9 status. No finding was downgraded. New items found while doing M9.1:
+
+| ID | Sev | Finding | Status | Evidence |
+|---|---|---|---|---|
+| S13 | High (for private beta) | Registration was open to anyone. | **Fixed** — `REGISTRATION_MODE=invite` is the default and the only value prod accepts; invites are hashed, email-bound, single-use, expiring, revocable; error never reveals which emails are invited. | `tests/test_invites.py` (9), `tests/test_prod_settings.py`, invite e2e (local) |
+| S14 | Medium | Email rows stuck in `sending` (worker crash mid-send) were never retried. | **Fixed** — rows stuck > 10 min are retried. | `tests/test_smtp.py` |
+| S15 | Medium | `/api/health/` returned OK with pending migrations; unhandled 500s were not logged. | **Fixed** — health reports `migrations`, optional `worker`; errors logged to stderr. | `tests/test_health.py`, `tests/test_observability.py` |
+| S16 | Low | Web `typecheck` depended on locally generated Next route types (CI failed on a clean checkout). | **Fixed** — `next typegen` runs first. | CI web job |
+
+Still open after M9.1: R1, R3–R10 unchanged; R6 (real provider behaviour) is **still unverified** — no real LLM, SMTP, Paddle/SSLCOMMERZ or Telegram call has been made. G18 (independent pen test) remains FAIL.

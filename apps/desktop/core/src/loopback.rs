@@ -23,8 +23,16 @@ pub fn wait_for_code(listener: TcpListener, state: &str, timeout: Duration) -> R
         attempts += 1;
         let _ = stream.set_nonblocking(false);
         let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+        // Read the whole request head: a client may send it in several TCP segments, and closing a
+        // socket that still has unread bytes makes the kernel send RST (the browser would see a reset).
         let mut buf = [0u8; 4096];
-        let n = stream.read(&mut buf).unwrap_or(0);
+        let mut n = 0;
+        while n < buf.len() && !buf[..n].windows(4).any(|w| w == b"\r\n\r\n") {
+            match stream.read(&mut buf[n..]) {
+                Ok(0) | Err(_) => break,
+                Ok(k) => n += k,
+            }
+        }
         let head = String::from_utf8_lossy(&buf[..n]);
         let result = callback::parse_request_line(head.lines().next().unwrap_or(""), state);
         let (status, text) = match &result {
@@ -38,6 +46,10 @@ pub fn wait_for_code(listener: TcpListener, state: &str, timeout: Duration) -> R
             "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{body}",
             body.len()
         );
+        let _ = stream.flush();
+        let _ = stream.shutdown(std::net::Shutdown::Write);
+        let _ = stream.set_read_timeout(Some(Duration::from_millis(200)));
+        while matches!(stream.read(&mut buf), Ok(k) if k > 0) {} // drain so close is a FIN, not an RST
         match result {
             Ok(cb) => return Ok(cb.code),
             Err(CallbackError::Denied) => return Err("Sign-in was cancelled.".into()),
