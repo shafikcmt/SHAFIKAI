@@ -3,14 +3,14 @@
 One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when every acceptance item passes in CI and the owner approves the merge.
 
 ## M0 — Foundation
-- [ ] Monorepo layout per ARCHITECTURE.md; placeholder READMEs for future folders
+- [x] Monorepo layout per ARCHITECTURE.md; placeholder READMEs for future folders
 - [ ] `docker compose up` starts db (pgvector), redis, api, worker, web; only api/web published on 127.0.0.1
-- [ ] Custom `accounts.User` (UUID) in first migration; `migrate` works on empty DB
-- [ ] `GET /api/health/` returns `{"status":"ok","db":"ok","redis":"ok"}`
-- [ ] Celery ping task runs
-- [ ] MockProvider returns identical output + token counts for identical input
-- [ ] Next.js home page shows API health
-- [ ] pytest, Vitest, one Playwright smoke test pass; ruff, eslint, tsc clean
+- [x] Custom `accounts.User` (UUID) in first migration; `migrate` works on empty DB
+- [x] `GET /api/health/` returns `{"status":"ok","db":"ok","redis":"ok"}`
+- [x] Celery ping task runs
+- [x] MockProvider returns identical output + token counts for identical input
+- [x] Next.js home page shows API health
+- [x] pytest, Vitest, one Playwright smoke test pass; ruff, eslint, tsc clean
 - [ ] GitHub Actions CI green
 - [ ] `docs/LOCAL_SETUP.md` commands verified
 

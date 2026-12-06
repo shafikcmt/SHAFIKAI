@@ -1,0 +1,44 @@
+# Local setup
+
+## Full stack (Docker)
+```bash
+cp .env.example .env
+docker compose -f infra/docker-compose.yml up --build
+```
+- Web: http://127.0.0.1:3000 (shows `API: ok`)
+- API health: http://127.0.0.1:8000/api/health/
+- Postgres and Redis are **not** published to the host.
+
+## API without Docker
+Needs Postgres and Redis reachable via `DATABASE_URL` / `REDIS_URL`.
+```bash
+cd apps/api
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+export DATABASE_URL=postgres://shafik_ai:change-me-dev-only@localhost:5432/shafik_ai
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8000
+```
+Tests and lint:
+```bash
+cd apps/api && pytest && ruff check .
+```
+
+## Web without Docker
+```bash
+cd apps/web
+npm ci
+npm run lint && npm run typecheck && npm test
+API_INTERNAL_URL=http://127.0.0.1:8000 npm run build
+```
+E2E (API running, then `npm run start` is launched by Playwright):
+```bash
+cd apps/web && npx playwright install chromium && API_INTERNAL_URL=http://127.0.0.1:8000 npx playwright test
+```
+Set `CHROMIUM_PATH` to use an already-installed Chromium.
+
+## Dev-only mock completion
+With `DJANGO_DEBUG=true`:
+```bash
+curl -s -X POST localhost:8000/api/dev/mock-completion/ -H 'content-type: application/json' -d '{"prompt":"hello"}'
+```
