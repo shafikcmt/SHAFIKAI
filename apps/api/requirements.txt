@@ -9,3 +9,4 @@ cryptography>=43
 langgraph>=0.2
 pgvector>=0.3
 requests>=2.32
+sentry-sdk>=2.0,<3

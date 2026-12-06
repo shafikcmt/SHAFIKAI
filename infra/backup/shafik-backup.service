@@ -1,0 +1,11 @@
+[Unit]
+Description=Shafik AI encrypted PostgreSQL backup (off-host)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=shafik
+EnvironmentFile=/etc/shafik/backup.env
+ExecStart=/opt/shafik/tools/ops/pg_backup.sh
+# backup.env (mode 0600, root:shafik) holds: DATABASE_URL, BACKUP_AGE_RECIPIENT (PUBLIC key only),
+# BACKUP_UPLOAD_CMD, BACKUP_HEARTBEAT_URL, BACKUP_FAIL_URL. NEVER the age private key or FIELD_ENCRYPTION_KEY.

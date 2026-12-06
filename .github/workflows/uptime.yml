@@ -1,0 +1,40 @@
+name: Uptime check
+# Pings the staging health endpoint every 10 minutes and opens ONE issue while it is down.
+# GitHub only runs schedules from the DEFAULT branch, so this starts working after the owner merges.
+# Needs repository variable UPTIME_API_URL (e.g. https://staging-api.example.com). No secrets involved.
+on:
+  schedule: [{cron: "*/10 * * * *"}]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    if: ${{ vars.UPTIME_API_URL != '' }}
+    steps:
+      - name: Probe /api/health/ (db, redis, migrations, worker heartbeat)
+        id: probe
+        run: |
+          code=$(curl -s -o /tmp/health.json -m 20 -w '%{http_code}' "${{ vars.UPTIME_API_URL }}/api/health/" || echo 000)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat /tmp/health.json 2>/dev/null || true
+          [ "$code" = "200" ]
+      - name: Open an incident issue (once) when down
+        if: ${{ failure() }}
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh label create incident --color B60205 --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+          if [ -z "$(gh issue list --repo "$GITHUB_REPOSITORY" --label incident --state open --json number --jq '.[0].number')" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --label incident --title "Staging health check failing" \
+              --body "GET /api/health/ returned HTTP ${{ steps.probe.outputs.code }} at $(date -u +%FT%TZ). Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
+      - name: Close the incident when healthy again
+        if: ${{ success() }}
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --label incident --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Health check passing again."
+          done

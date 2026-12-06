@@ -135,3 +135,29 @@ def test_models_endpoint_marks_availability(api, ws):
 def test_usage_summary(api, ws):
     d = api.get(f"/api/workspaces/{ws.id}/usage/").json()
     assert d["plan"] == "free" and d["daily_tokens"]["used"] == 0
+
+
+def test_verify_byok_command_detects_wrong_key(db, alice, settings):
+    from io import StringIO
+
+    from django.core.management import CommandError, call_command
+
+    from ai_gateway import crypto
+    from ai_gateway.models import ProviderCredential
+    from workspaces.models import Workspace
+
+    ws = Workspace.objects.for_user(alice).get()
+    ProviderCredential.objects.create(
+        workspace=ws,
+        provider="openai",
+        encrypted_key=crypto.encrypt("sk-test-abcd1234"),
+        last4="1234",
+    )
+    out = StringIO()
+    call_command("verify_byok", stdout=out)
+    assert "ok=1 failed=0" in out.getvalue() and "sk-test" not in out.getvalue()
+    settings.FIELD_ENCRYPTION_KEY = (
+        "Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyMDA="  # a different key
+    )
+    with pytest.raises(CommandError):
+        call_command("verify_byok", stdout=StringIO())

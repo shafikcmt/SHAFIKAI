@@ -1,0 +1,49 @@
+# Reverse proxy template (TLS termination) for the API host. Adjust names/paths/IPs.
+# With exactly ONE proxy in front of gunicorn, set TRUSTED_PROXY_COUNT=1.
+# IMPORTANT: X-Forwarded-For is OVERWRITTEN with $remote_addr (not appended), so a client cannot
+# inject extra hops; TRUSTED_PROXY_COUNT must equal the number of proxies you control.
+
+limit_req_zone $binary_remote_addr zone=authz:10m rate=20r/m;
+
+server {
+    listen 80;
+    server_name api.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name api.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/api.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    client_max_body_size 3m;   # voice uploads are capped at 2 MiB by the API
+
+    # Django admin: only from the office/VPN ranges. Everything else gets 403 before reaching Django.
+    location /admin/ {
+        allow 203.0.113.0/24;   # <-- replace with your VPN / office CIDR
+        deny all;
+        include /etc/nginx/shafik-proxy.conf;
+    }
+
+    location /api/auth/login/ {
+        limit_req zone=authz burst=10 nodelay;
+        include /etc/nginx/shafik-proxy.conf;
+    }
+
+    location / {
+        include /etc/nginx/shafik-proxy.conf;
+    }
+}
+
+# /etc/nginx/shafik-proxy.conf
+#   proxy_pass http://127.0.0.1:8000;
+#   proxy_set_header Host $host;
+#   proxy_set_header X-Forwarded-For $remote_addr;
+#   proxy_set_header X-Forwarded-Proto $scheme;
+#   proxy_read_timeout 120s;      # SSE streams
+#   proxy_buffering off;          # SSE

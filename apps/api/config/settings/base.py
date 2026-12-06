@@ -230,3 +230,27 @@ if REGISTRATION_MODE not in {"invite", "open"}:
     from django.core.exceptions import ImproperlyConfigured as _IC
 
     raise _IC("REGISTRATION_MODE must be 'invite' or 'open'")
+
+# --- M9.1: observability ---
+SENTRY_DSN = os.environ.get("SENTRY_DSN", "")
+SENTRY_ENVIRONMENT = os.environ.get("SENTRY_ENVIRONMENT", "")
+SENTRY_RELEASE = os.environ.get("SENTRY_RELEASE", "")
+HEALTH_REQUIRE_WORKER = env_bool(
+    "HEALTH_REQUIRE_WORKER", False
+)  # prod: true (beat+worker heartbeat)
+WORKER_HEARTBEAT_MAX_AGE_SECONDS = 180
+CELERY_BEAT_SCHEDULE["worker-heartbeat"] = {"task": "core.tasks.heartbeat", "schedule": 60}
+
+from core import observability as _obs  # noqa: E402
+
+_obs.init(SENTRY_DSN, SENTRY_ENVIRONMENT, SENTRY_RELEASE)
+
+# Errors must reach stderr (container logs / log shipper) even with DEBUG off.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "INFO")},
+    "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False}},
+}

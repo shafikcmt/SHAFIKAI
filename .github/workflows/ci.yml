@@ -96,12 +96,18 @@ jobs:
       CSRF_TRUSTED_ORIGINS: http://127.0.0.1:3000
       THROTTLE_SIGNUP: 1000/hour  # e2e creates many users from one IP
       BILLING_MODE: sandbox
+      REGISTRATION_MODE: open  # e2e signs up through the UI; invite-only is covered by pytest
+      LOGIN_PROBE_BIN: ${{ github.workspace }}/apps/desktop/core/target/debug/examples/login_probe
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the real loopback-listener probe (used by desktop-real-listener.spec.ts)
+        run: cargo build --example login_probe
+        working-directory: apps/desktop/core
       - run: pip install -r apps/api/requirements.txt
       - run: python manage.py migrate --noinput && (python manage.py runserver 127.0.0.1:8000 &)
         working-directory: apps/api
