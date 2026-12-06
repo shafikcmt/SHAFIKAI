@@ -185,3 +185,35 @@ def test_admin_login_is_rate_limited(client, settings):
         for _ in range(6)
     ]
     assert codes[:3] != [429] * 3 and codes[3:] == [429] * 3
+
+
+def test_verify_live_llm_refuses_by_default_and_never_prints_the_key(settings, monkeypatch):
+    from io import StringIO
+
+    from django.core.management import CommandError, call_command
+
+    from ai_gateway.base import CompletionResult, StreamChunk
+
+    with pytest.raises(CommandError, match="AI_ALLOW_LIVE_CALLS"):
+        call_command("verify_live_llm", stdout=StringIO())
+    settings.AI_ALLOW_LIVE_CALLS = True
+    with pytest.raises(CommandError, match="VERIFY_LLM_API_KEY"):
+        call_command("verify_live_llm", stdout=StringIO())
+
+    class Stub:
+        name = "openai"
+
+        def complete(self, req):
+            return CompletionResult("openai", req.model, "pong", 7, 1)
+
+        def stream(self, req):
+            yield StreamChunk(text="pong")
+            yield StreamChunk(final=True, input_tokens=7, output_tokens=1)
+
+    monkeypatch.setenv("VERIFY_LLM_API_KEY", "sk-test-super-secret-0001")
+    monkeypatch.setattr(
+        "ai_gateway.management.commands.verify_live_llm.provider_for", lambda route: Stub()
+    )
+    out = StringIO()
+    call_command("verify_live_llm", stdout=out)
+    assert "LIVE PROVIDER CHECK: PASS" in out.getvalue() and "sk-test" not in out.getvalue()

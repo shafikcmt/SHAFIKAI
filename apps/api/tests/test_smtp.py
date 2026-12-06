@@ -123,3 +123,23 @@ def test_signup_does_not_fail_when_smtp_is_down(api, settings, django_capture_on
             "/api/auth/signup/", {"email": "newbie@example.com", "password": "Str0ng-pass-phrase-9"}
         )
     assert r.status_code == 201  # account creation never depends on the mail provider
+
+
+def test_send_test_email_command_reports_success_and_failures(smtp, settings):
+    from io import StringIO
+
+    from django.core.management import CommandError, call_command
+
+    inbox, ctl, _ = smtp
+    out = StringIO()
+    call_command("send_test_email", "ops@example.com", stdout=out)
+    assert "SMTP CHECK: PASS" in out.getvalue() and len(inbox.messages) == 1
+    inbox.reject_rcpt = True
+    with pytest.raises(CommandError, match="SMTP send failed"):
+        call_command("send_test_email", "ops@example.com", stdout=StringIO())
+    ctl.stop()
+    with pytest.raises(CommandError, match="SMTP send failed"):
+        call_command("send_test_email", "ops@example.com", stdout=StringIO())
+    settings.EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    with pytest.raises(CommandError, match="console"):
+        call_command("send_test_email", "ops@example.com", stdout=StringIO())
