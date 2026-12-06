@@ -7,6 +7,7 @@ urlpatterns = [
     path("api/auth/", include("accounts.urls")),
     path("api/workspaces/", include("workspaces.urls")),
     path("api/workspaces/<uuid:ws>/", include("ai_gateway.urls")),
+    path("api/workspaces/<uuid:ws>/", include("agents.urls")),
     path("api/workspaces/<uuid:ws>/conversations/", include("conversations.urls")),
 ]
 

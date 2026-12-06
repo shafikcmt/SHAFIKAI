@@ -29,6 +29,9 @@ INSTALLED_APPS = [
     "audit",
     "usage",
     "conversations",
+    "memory",
+    "agents",
+    "tasks",
     "ai_gateway",
     "core",
 ]
@@ -132,3 +135,12 @@ PLAN_LIMITS = {
 PLAN_DEFAULT_MODELS = {"free": "mock-1", "starter": "mock-1", "pro": "mock-1"}
 AI_MAX_OUTPUT_TOKENS = 512
 FIELD_ENCRYPTION_KEY = os.environ.get("FIELD_ENCRYPTION_KEY", "")
+
+# --- M3: agent caps, embeddings, digest schedule ---
+AGENT_MAX_STEPS = 6
+AGENT_MAX_TOKENS = 4000
+EMBEDDING_DIM = 64
+MEMORY_TOP_K = 3
+CELERY_BEAT_SCHEDULE = {
+    "daily-digest": {"task": "tasks.tasks.send_daily_digests", "schedule": 24 * 60 * 60},
+}
