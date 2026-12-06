@@ -1,0 +1,101 @@
+{
+  "users": 10,
+  "duration_s": 31.0,
+  "results": {
+    "signup": {
+      "n": 10,
+      "p50_ms": 547.3,
+      "p95_ms": 636.9,
+      "p99_ms": 636.9,
+      "max_ms": 636.9,
+      "status": {
+        "201": 10
+      },
+      "server_errors": 0
+    },
+    "POST conversation": {
+      "n": 10,
+      "p50_ms": 10.0,
+      "p95_ms": 25.5,
+      "p99_ms": 25.5,
+      "max_ms": 25.5,
+      "status": {
+        "201": 10
+      },
+      "server_errors": 0
+    },
+    "POST chat message (SSE)": {
+      "n": 63,
+      "p50_ms": 20.4,
+      "p95_ms": 29.1,
+      "p99_ms": 59.6,
+      "max_ms": 68.4,
+      "status": {
+        "200": 63
+      },
+      "server_errors": 0
+    },
+    "GET me": {
+      "n": 93,
+      "p50_ms": 7.1,
+      "p95_ms": 9.5,
+      "p99_ms": 12.5,
+      "max_ms": 14.1,
+      "status": {
+        "200": 93
+      },
+      "server_errors": 0
+    },
+    "GET models": {
+      "n": 50,
+      "p50_ms": 8.0,
+      "p95_ms": 11.5,
+      "p99_ms": 14.5,
+      "max_ms": 14.5,
+      "status": {
+        "200": 50
+      },
+      "server_errors": 0
+    },
+    "POST agent run": {
+      "n": 68,
+      "p50_ms": 30.2,
+      "p95_ms": 39.9,
+      "p99_ms": 40.5,
+      "max_ms": 42.3,
+      "status": {
+        "201": 68
+      },
+      "server_errors": 0
+    },
+    "GET conversations": {
+      "n": 59,
+      "p50_ms": 9.2,
+      "p95_ms": 11.4,
+      "p99_ms": 12.0,
+      "max_ms": 15.2,
+      "status": {
+        "200": 59
+      },
+      "server_errors": 0
+    },
+    "GET usage": {
+      "n": 45,
+      "p50_ms": 10.2,
+      "p95_ms": 12.9,
+      "p99_ms": 13.9,
+      "max_ms": 13.9,
+      "status": {
+        "200": 45
+      },
+      "server_errors": 0
+    },
+    "_total": {
+      "requests": 398,
+      "rps": 12.8,
+      "server_errors": 0,
+      "non_2xx_non_429": 0,
+      "throttled_429": 0
+    }
+  }
+}

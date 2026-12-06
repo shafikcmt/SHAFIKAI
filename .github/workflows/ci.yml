@@ -1,0 +1,117 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: {POSTGRES_USER: ci, POSTGRES_PASSWORD: ci, POSTGRES_DB: ci}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_BROKER_URL: redis://localhost:6379/1
+    defaults: {run: {working-directory: apps/api}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: apps/api/requirements-dev.txt}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python manage.py makemigrations --check --dry-run
+        env: {DJANGO_SETTINGS_MODULE: config.settings.dev}
+      - run: pytest
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pip-audit bandit
+      - name: Python dependency audit
+        run: pip-audit -r apps/api/requirements.txt
+      - name: Static analysis (bandit; fails on medium+ severity)
+        run: bandit -q -r apps/api -x apps/api/tests -ll
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Web dependency audit (production deps)
+        working-directory: apps/web
+        run: npm audit --omit=dev --audit-level=high
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust dependency audit
+        run: cargo install cargo-audit --locked && cargo audit --file apps/desktop/core/Cargo.lock && cargo audit --file apps/desktop/src-tauri/Cargo.lock
+
+  desktop-core:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: apps/desktop/core}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: apps/web}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: {POSTGRES_USER: ci, POSTGRES_PASSWORD: ci, POSTGRES_DB: ci}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_BROKER_URL: redis://localhost:6379/1
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      API_INTERNAL_URL: http://127.0.0.1:8000
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
+      WEB_ORIGIN: http://127.0.0.1:3000
+      CSRF_TRUSTED_ORIGINS: http://127.0.0.1:3000
+      THROTTLE_SIGNUP: 1000/hour  # e2e creates many users from one IP
+      BILLING_MODE: sandbox
+      REGISTRATION_MODE: open  # e2e signs up through the UI; invite-only is covered by pytest
+      LOGIN_PROBE_BIN: ${{ github.workspace }}/apps/desktop/core/target/debug/examples/login_probe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the real loopback-listener probe (used by desktop-real-listener.spec.ts)
+        run: cargo build --example login_probe
+        working-directory: apps/desktop/core
+      - run: pip install -r apps/api/requirements.txt
+      - run: python manage.py migrate --noinput && (python manage.py runserver 127.0.0.1:8000 &)
+        working-directory: apps/api
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npx playwright test --trace off
+        working-directory: apps/web

@@ -20,6 +20,7 @@ Modular Django monolith. No microservices unless an isolation boundary needs it.
 - API lint: `cd apps/api && ruff check .`
 - Web: `cd apps/web && npm run lint && npm run typecheck && npm test`
 - E2E: `cd apps/web && npx playwright test`
+- Desktop core: `cd apps/desktop/core && cargo test` (Windows app: see `docs/DESKTOP_PACKAGING.md`)
 - Stack: `docker compose -f infra/docker-compose.yml up --build`
 
 ## Hard rules

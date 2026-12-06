@@ -1,0 +1,29 @@
+name: Desktop (manual)
+# Builds UNSIGNED Windows installers as workflow artifacts. Never publishes a release.
+# See docs/DESKTOP_PACKAGING.md. Unverified: written without access to a Windows machine.
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      SHAFIK_API_URL: ${{ vars.SHAFIK_API_URL }}
+      SHAFIK_WEB_URL: ${{ vars.SHAFIK_WEB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: {workspaces: "apps/desktop/src-tauri"}
+      - name: Core tests
+        working-directory: apps/desktop/core
+        run: cargo test
+      - name: Install tauri-cli
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Build installers (unsigned)
+        working-directory: apps/desktop/src-tauri
+        run: cargo tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shafik-desktop-windows-unsigned
+          path: apps/desktop/src-tauri/target/release/bundle/**
