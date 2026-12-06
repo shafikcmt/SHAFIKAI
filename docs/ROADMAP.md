@@ -33,13 +33,13 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] Markdown + code rendering sanitized (XSS test)
 
 ## M3 — Personal Agent
-- [ ] LangGraph runtime with Personal Agent; step and cost caps per run
-- [ ] Persona settings (name, personality, language Bangla/English)
-- [ ] Memory: agent proposes saves, user can view/edit/export/delete; pgvector retrieval scoped to workspace
-- [ ] Tools: web search (read), reminders (write, approval), notes
-- [ ] Approval UI for non-read tools
-- [ ] Daily digest job (Celery beat) with on/off toggle
-- [ ] Tests: no memory leak across workspaces; tool risk policy enforced
+- [x] LangGraph runtime with Personal Agent; step and cost caps per run
+- [x] Persona settings (name, personality, language Bangla/English)
+- [x] Memory: agent proposes saves, user can view/edit/export/delete; pgvector retrieval scoped to workspace
+- [x] Tools: web search (read; **mock results only, no live search provider yet**), reminders and notes (write, approval)
+- [x] Approval UI for non-read tools
+- [x] Daily digest job (Celery beat) with on/off toggle (digest is stored; delivery by email/Telegram comes in M6; `beat` compose service not yet run in Docker)
+- [x] Tests: no memory leak across workspaces; tool risk policy enforced
 
 ## M4 — Subscriptions (sandbox only)
 - [ ] Plan + entitlements (Free/Starter/Pro) configurable in admin, BDT and USD prices

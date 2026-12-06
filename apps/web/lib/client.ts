@@ -71,4 +71,16 @@ export type Usage = {
 };
 export type Credential = { provider: string; last4: string };
 
+export type Persona = { name: string; personality: string; language: "en" | "bn"; digest_enabled: boolean };
+export type MemoryItem = { id: string; content: string; status: "proposed" | "saved"; source: string };
+export type Approval = {
+  id: string;
+  tool: string;
+  risk: string;
+  args: Record<string, unknown>;
+  status: "pending" | "executed" | "rejected" | "failed";
+};
+export type AgentRun = { id: string; conversation_id: string; status: string; reply: string; approvals: Approval[] };
+export type Digest = { id: string; content: string; created_at: string };
+
 export type Me = { id: string; email: string; first_name: string; workspaces: { id: string; name: string }[] };

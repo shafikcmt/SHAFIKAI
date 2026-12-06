@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Markdown } from "@/components/markdown";
+import { PendingApprovals } from "@/components/pending-approvals";
 import { streamMessage } from "@/lib/chat";
 import {
   apiFetch,
   formatErrors,
+  type AgentRun,
+  type Approval,
   type ChatMessage,
   type Conversation,
   type Model,
@@ -26,6 +29,9 @@ export default function ChatPage() {
   const [model, setModel] = useState("");
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
+  const [agentMode, setAgentMode] = useState(true);
+  const [approvals, setApprovals] = useState<Approval[]>([]);
+  const [approvalVersion, setApprovalVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -36,6 +42,11 @@ export default function ChatPage() {
     if (!ws) return;
     apiFetch<Conversation[]>(`${base}/conversations/`).then(setConversations);
   }, [ws, base, listVersion]);
+
+  useEffect(() => {
+    if (!ws) return;
+    apiFetch<Approval[]>(`${base}/approvals/?status=pending`).then(setApprovals);
+  }, [ws, base, approvalVersion]);
 
   useEffect(() => {
     if (!ws) return;
@@ -61,10 +72,31 @@ export default function ChatPage() {
     refreshList();
   }
 
+  async function sendAgent(content: string) {
+    setError(null);
+    setStreaming(true);
+    setInput("");
+    try {
+      const run = await apiFetch<AgentRun>(`${base}/agent/runs/`, {
+        method: "POST",
+        body: { content, conversation_id: activeId ?? undefined, model: model || undefined },
+      });
+      setActiveId(run.conversation_id);
+      await open(run.conversation_id);
+    } catch (err) {
+      setError(formatErrors(err));
+    } finally {
+      setStreaming(false);
+      setApprovalVersion((v) => v + 1);
+      refreshList();
+    }
+  }
+
   async function send(e: React.FormEvent) {
     e.preventDefault();
     const content = input.trim();
     if (!content || streaming) return;
+    if (agentMode) return sendAgent(content);
     setError(null);
     let id = activeId;
     try {
@@ -145,6 +177,16 @@ export default function ChatPage() {
             </div>
           ))}
         </div>
+        {ws && (
+          <PendingApprovals
+            workspaceId={ws}
+            approvals={approvals}
+            onDecided={() => {
+              setApprovalVersion((v) => v + 1);
+              if (activeId) open(activeId);
+            }}
+          />
+        )}
         {error && (
           <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">
             {error}
@@ -165,6 +207,10 @@ export default function ChatPage() {
               </option>
             ))}
           </select>
+          <label className="flex items-center gap-1 text-sm">
+            <input type="checkbox" checked={agentMode} onChange={(e) => setAgentMode(e.target.checked)} />
+            Agent
+          </label>
           <input
             aria-label="Message"
             value={input}

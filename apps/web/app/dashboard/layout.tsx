@@ -41,6 +41,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Link href="/dashboard/chat" className="rounded px-2 py-1 hover:bg-zinc-100">
               Chat
             </Link>
+            <Link href="/dashboard/memory" className="rounded px-2 py-1 hover:bg-zinc-100">
+              Memory
+            </Link>
+            <Link href="/dashboard/agent" className="rounded px-2 py-1 hover:bg-zinc-100">
+              Agent
+            </Link>
             <Link href="/dashboard/settings" className="rounded px-2 py-1 hover:bg-zinc-100">
               Settings
             </Link>

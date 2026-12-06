@@ -49,6 +49,14 @@ services:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
 
+  beat:
+    build: ../apps/api
+    environment: *api-env
+    command: celery -A config beat -l info --schedule /tmp/celerybeat-schedule
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
   web:
     build:
       context: ../apps/web

@@ -10,6 +10,7 @@ test("chat streams a mock reply, persists it, and shows usage", async ({ page })
   await expect(page).toHaveURL(/\/dashboard$/);
 
   await page.getByRole("link", { name: "Chat" }).click();
+  await page.getByLabel("Agent").uncheck(); // plain streaming chat
   await page.getByLabel("Message").fill("hello from the e2e test");
   await page.getByRole("button", { name: "Send" }).click();
 
