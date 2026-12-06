@@ -46,7 +46,7 @@ only in the "live" file), `age`, `postgresql-client` (`pg_dump`, `pg_restore`, `
 **Commands:**
 ```bash
 cd apps/api
-python ../../tools/ops/staging_preflight.py --check llm        # config only
+AI_ALLOW_LIVE_CALLS=true python ../../tools/ops/staging_preflight.py --check llm   # config only (the flag is checked, nothing is called)
 AI_ALLOW_LIVE_CALLS=true python manage.py verify_live_llm --model claude-fast ; echo "exit=$?"
 ```
 **Expected:** `complete: provider=anthropic ... in=<>0> out=<>=0> text='pong'`, `stream: chunks=N ... usage_reported=True`, `LIVE PROVIDER CHECK: PASS`, exit 0. Costs ≤ a few tokens.
@@ -141,14 +141,14 @@ curl -s https://<staging-api>/api/health/        # expect {"status":"ok", db/red
 ## 6. Staging restore with the separately stored `FIELD_ENCRYPTION_KEY`
 **Objective:** a backup retrieved from the **off-host** target restores into a *new* database on staging, and BYOK credentials decrypt using the key retrieved from the **separate** key store (proving the key custody procedure works).
 
-**Prerequisite:** before the condition-4 backup, save at least one BYOK test credential via the staging UI/API (use a dummy value) — otherwise the BYOK check is vacuous. The script defaults to `BYOK_MIN=1` so an empty table fails.
+**Prerequisites:** the restore server must offer the `vector` extension (pgvector) to the restoring role, `DATABASE_URL` may carry `?sslmode=...` (kept on every connection), and before the condition-4 backup, save at least one BYOK test credential via the staging UI/API (use a dummy value) — otherwise the BYOK check is vacuous. The script defaults to `BYOK_MIN=1` so an empty table fails.
 
 **Environment (restore host):** `DATABASE_URL` (server login that may `CREATE DATABASE`; the target is a **new** name), `AGE_IDENTITY=<path to identity file, chmod 600, retrieved from the key store>`, `FIELD_ENCRYPTION_KEY=<retrieved from the separate store>`.
 
 **Commands:**
 ```bash
 python tools/ops/staging_preflight.py --check restore         # shows the key FINGERPRINT: compare it with the fingerprint recorded when the key was stored
-rclone copyto remote:bucket/shafik/<name>.dump.age ./ && rclone copyto remote:bucket/shafik/<name>.manifest.json ./
+rclone copy remote:bucket/shafik/<name>.dump.age ./ && rclone copy remote:bucket/shafik/<name>.manifest.json ./
 tools/ops/pg_restore_verify.sh <name>.dump.age <name>.manifest.json restore_verify_<date> ; echo "exit=$?"
 # negative control (must FAIL): same command with a different (e.g. freshly generated) FIELD_ENCRYPTION_KEY
 # cleanup:  psql -d postgres -c 'DROP DATABASE restore_verify_<date>'
