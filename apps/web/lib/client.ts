@@ -105,6 +105,14 @@ export type Billing = {
   payments: { amount_minor: number; currency: string; status: string; plan: string; created_at: string }[];
 };
 
+export type TelegramStatus = {
+  enabled: boolean;
+  mode: string;
+  bot_username: string;
+  links: { id: string; username: string; created_at: string }[];
+};
+export type LinkCode = { code: string; expires_in: number; deep_link: string };
+
 export type Me = { id: string; email: string; first_name: string; workspaces: { id: string; name: string }[] };
 
 /** Multipart upload (browser sets the boundary). Same session cookie + CSRF as apiFetch. */

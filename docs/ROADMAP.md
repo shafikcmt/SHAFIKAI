@@ -56,10 +56,10 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] Voice minutes metered and limited per plan
 
 ## M6 — Telegram and email
-- [ ] Link Telegram account to workspace (one-time code)
-- [ ] Webhook secret verified; idempotent update handling
-- [ ] Chat with Personal Agent from Telegram, same limits
-- [ ] Transactional email (Resend/SMTP) for signup, receipts, digest
+- [x] Link Telegram account to workspace (one-time code)
+- [x] Webhook secret verified; idempotent update handling
+- [x] Chat with Personal Agent from Telegram, same limits (**mock mode only; not tried against the real Telegram API**)
+- [x] Transactional email (Resend/SMTP) for signup, receipts, digest (**tested with the in-memory backend only; not sent through a real SMTP/Resend account**)
 
 ## M7 — Windows desktop (Tauri)
 - [ ] Packaging proof of concept (signed installer plan documented)

@@ -68,3 +68,17 @@ Works with the mock voice provider by default (`VOICE_PROVIDER=mock`): hold the 
 transcribe into the message box; "Read aloud" plays a short test tone. For real speech set
 `VOICE_PROVIDER=openai`, `AI_ALLOW_LIVE_CALLS=true` and an OpenAI key (platform key or the user's BYOK key).
 Playwright uses Chromium's fake microphone (`--use-fake-device-for-media-stream`), so no hardware is needed.
+
+## Telegram and email (M6)
+Dev defaults to `TELEGRAM_MODE=mock`: bot replies are kept in memory (not sent to Telegram), and the webhook secret is
+`dev-only-telegram-secret`. Link flow: Channels -> Generate link code, then simulate the bot:
+```bash
+curl -s -X POST localhost:8000/api/channels/telegram/webhook/ -H 'content-type: application/json' \
+  -H 'X-Telegram-Bot-Api-Secret-Token: dev-only-telegram-secret' \
+  -d '{"update_id": 1, "message": {"text": "/link ABCD2345", "chat": {"id": 42, "type": "private"}, "from": {"id": 42, "is_bot": false, "username": "me"}}}'
+```
+For a real bot: create one with @BotFather, set `TELEGRAM_MODE=live`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`
+(random string) and `TELEGRAM_BOT_USERNAME`, then register the public HTTPS URL with
+`python manage.py telegram_set_webhook https://<host>/api/channels/telegram/webhook/` (from the deploy workflow).
+Email in dev prints to the console. For Resend SMTP set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`,
+`EMAIL_HOST=smtp.resend.com`, `EMAIL_HOST_USER=resend`, `EMAIL_HOST_PASSWORD=<api key>`, `DEFAULT_FROM_EMAIL=<verified sender>`.
