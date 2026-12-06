@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "agents",
     "tasks",
     "billing",
+    "voice",
     "ai_gateway",
     "core",
 ]
@@ -167,3 +168,17 @@ if BILLING_MODE not in {"disabled", "sandbox"}:
     raise ImproperlyConfigured(
         "BILLING_MODE must be 'disabled' or 'sandbox'. Live billing needs the owner's approval."
     )
+
+# --- M5: voice ---
+VOICE_PROVIDER = os.environ.get(
+    "VOICE_PROVIDER", "mock"
+)  # mock | openai (needs AI_ALLOW_LIVE_CALLS)
+VOICE_MAX_CLIP_SECONDS = 60
+VOICE_MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+VOICE_MAX_BYTES_PER_SECOND = 32_000  # generous opus/wav ceiling; used to catch under-declared clips
+VOICE_TTS_CHARS_PER_SECOND = 15
+VOICE_TTS_MAX_CHARS = 1500
+VOICE_LANGUAGES = ("en", "bn")
+
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
