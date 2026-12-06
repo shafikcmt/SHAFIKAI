@@ -1,13 +1,15 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { AuthForm } from "@/components/auth-form";
-import { apiFetch, resetCsrfCache } from "@/lib/client";
+import { apiFetch, resetCsrfCache, safeNext } from "@/lib/client";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
   return (
     <>
       <AuthForm
@@ -20,7 +22,7 @@ export default function LoginPage() {
         onSubmit={async (v) => {
           await apiFetch("/api/auth/login/", { method: "POST", body: v });
           resetCsrfCache(); // CSRF token rotates on login
-          router.push("/dashboard");
+          router.push(next);
         }}
         footer={{ href: "/signup", label: "Create an account" }}
       />
@@ -30,5 +32,13 @@ export default function LoginPage() {
         </Link>
       </p>
     </>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   );
 }

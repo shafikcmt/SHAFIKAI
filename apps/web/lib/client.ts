@@ -79,7 +79,7 @@ export type Approval = {
   tool: string;
   risk: string;
   args: Record<string, unknown>;
-  status: "pending" | "executed" | "rejected" | "failed";
+  status: "pending" | "approved" | "executed" | "rejected" | "failed";
 };
 export type AgentRun = { id: string; conversation_id: string; status: string; reply: string; approvals: Approval[] };
 export type Digest = { id: string; content: string; created_at: string };
@@ -141,3 +141,21 @@ export async function apiBlob(path: string, body: unknown, fetcher: typeof fetch
 }
 
 export type VoiceUsage = { plan: string; used_seconds: number; limit_seconds: number };
+
+export type DeviceInfo = {
+  id: string;
+  name: string;
+  platform: string;
+  created_at: string;
+  last_seen_at: string | null;
+  revoked_at: string | null;
+  online: boolean;
+};
+export type DeviceList = { limit: number; active: number; devices: DeviceInfo[] };
+
+/** Only same-origin relative paths are allowed as a post-login destination (no open redirect). */
+export function safeNext(value: string | null | undefined, fallback = "/dashboard"): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return fallback;
+  if (/[\u0000-\u001f]/.test(value)) return fallback;
+  return value;
+}

@@ -25,4 +25,18 @@ describe("PendingApprovals", () => {
     expect(screen.getByRole("button", { name: "Reject" })).toBeInTheDocument();
     expect(screen.getByText("Create note: milk")).toBeInTheDocument();
   });
+  it("never offers Approve for PC actions: they are approved on the desktop app", () => {
+    render(
+      <PendingApprovals
+        workspaceId="w"
+        approvals={[
+          { id: "2", tool: "device_action", risk: "device", args: { action: "open_app", target: "notepad" }, status: "pending" },
+        ]}
+        onDecided={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Approve on your PC/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reject" })).toBeInTheDocument();
+  });
 });

@@ -6,6 +6,7 @@ export function describeApproval(a: Pick<Approval, "tool" | "args">): string {
   const labels: Record<string, string> = {
     reminder_create: "Create reminder",
     note_create: "Create note",
+    device_action: "On your PC",
   };
   const detail = Object.values(a.args)
     .filter((v) => typeof v === "string" && v)
@@ -33,9 +34,13 @@ export function PendingApprovals({
       {approvals.map((a) => (
         <li key={a.id} className="flex items-center gap-3 rounded border border-amber-400 bg-amber-50 p-3 text-sm">
           <span className="flex-1">{describeApproval(a)}</span>
-          <button onClick={() => decide(a.id, "approve")} className="rounded bg-zinc-900 px-3 py-1 text-white">
-            Approve
-          </button>
+          {a.tool === "device_action" ? (
+            <span className="text-xs text-zinc-700">Approve on your PC (desktop app)</span>
+          ) : (
+            <button onClick={() => decide(a.id, "approve")} className="rounded bg-zinc-900 px-3 py-1 text-white">
+              Approve
+            </button>
+          )}
           <button onClick={() => decide(a.id, "reject")} className="rounded border border-zinc-400 px-3 py-1">
             Reject
           </button>

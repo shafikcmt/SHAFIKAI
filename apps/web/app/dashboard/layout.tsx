@@ -17,7 +17,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     apiFetch<Me>("/api/auth/me/")
       .then(setMe)
       .catch((err) => {
-        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) router.replace("/login");
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          // Keep the destination (e.g. the desktop authorize page); /dashboard is the default anyway.
+          const here = window.location.pathname + window.location.search;
+          router.replace(here === "/dashboard" ? "/login" : `/login?next=${encodeURIComponent(here)}`);
+        }
       });
   }, [router]);
 
@@ -49,6 +53,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </Link>
             <Link href="/dashboard/channels" className="rounded px-2 py-1 hover:bg-zinc-100">
               Channels
+            </Link>
+            <Link href="/dashboard/devices" className="rounded px-2 py-1 hover:bg-zinc-100">
+              Devices
             </Link>
             <Link href="/dashboard/billing" className="rounded px-2 py-1 hover:bg-zinc-100">
               Billing
