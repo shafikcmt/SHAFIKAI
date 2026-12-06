@@ -47,3 +47,12 @@ curl -s -X POST localhost:8000/api/dev/mock-completion/ -H 'content-type: applic
 Browser flows use the session cookie + CSRF token (`GET /api/auth/csrf/`). Use one host consistently
 (e.g. everything on `127.0.0.1`): set `WEB_ORIGIN`, `CSRF_TRUSTED_ORIGINS` and `NEXT_PUBLIC_API_BASE_URL`
 to match. Password-reset emails print to the API console in dev (`console` email backend).
+
+## Chat and BYOK (M2)
+Chat works out of the box with the deterministic mock model. For real providers (optional):
+```bash
+pip install -r apps/api/requirements-live.txt
+export AI_ALLOW_LIVE_CALLS=true   # plus OPENAI_API_KEY / ANTHROPIC_API_KEY for platform-paid models
+```
+Users can instead save their own key in Settings (BYOK). Dev derives an encryption key automatically;
+production requires `FIELD_ENCRYPTION_KEY`.

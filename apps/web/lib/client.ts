@@ -11,7 +11,7 @@ export class ApiError extends Error {
 
 let csrfToken: string | null = null;
 
-async function getCsrf(fetcher: typeof fetch): Promise<string> {
+export async function getCsrf(fetcher: typeof fetch): Promise<string> {
   if (!csrfToken) {
     const res = await fetcher(`${API_BASE_URL}/api/auth/csrf/`, { credentials: "include" });
     csrfToken = ((await res.json()) as { csrfToken: string }).csrfToken;
@@ -52,5 +52,23 @@ export function formatErrors(err: unknown): string {
     .flatMap(([, v]) => (Array.isArray(v) ? v.map(String) : []));
   return fields.length ? fields.join(" ") : err.message;
 }
+
+export type Model = {
+  id: string;
+  label: string;
+  provider: string;
+  key_source: "platform" | "byok" | null;
+  available: boolean;
+  default: boolean;
+};
+export type Conversation = { id: string; title: string; updated_at: string };
+export type ChatMessage = { id: string; role: "user" | "assistant"; content: string; status: string };
+export type Usage = {
+  plan: string;
+  daily_tokens: { used: number; limit: number };
+  monthly_tokens: { used: number; limit: number };
+  daily_messages: { used: number; limit: number };
+};
+export type Credential = { provider: string; last4: string };
 
 export type Me = { id: string; email: string; first_name: string; workspaces: { id: string; name: string }[] };

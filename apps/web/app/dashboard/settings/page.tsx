@@ -1,5 +1,7 @@
 "use client";
 
+import { ProviderKeys } from "@/components/provider-keys";
+
 import { useMe } from "../layout";
 
 export default function SettingsPage() {
@@ -13,6 +15,7 @@ export default function SettingsPage() {
         <dt className="text-zinc-600">Workspaces</dt>
         <dd>{me?.workspaces.map((w) => w.name).join(", ")}</dd>
       </dl>
+      {me?.workspaces[0] && <ProviderKeys workspaceId={me.workspaces[0].id} />}
     </div>
   );
 }
