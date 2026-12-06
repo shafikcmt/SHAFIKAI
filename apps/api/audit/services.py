@@ -26,8 +26,7 @@ def redact(value: Any, depth: int = 0) -> Any:
     return str(value)
 
 
-def client_ip(request) -> str | None:
-    return request.META.get("REMOTE_ADDR") if request is not None else None
+from core.ip import client_ip  # noqa: E402,F401  (re-exported: used by record())
 
 
 def record(action: str, *, request=None, actor=None, workspace=None, **metadata) -> AuditEvent:

@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 
 from celery import shared_task
+from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
 
@@ -44,6 +45,30 @@ def send_welcome_email(user_id) -> bool:
     if user is None:
         return False
     return _send_once(f"welcome:{user.pk}", "welcome", user, *emails.welcome(user))
+
+
+@shared_task(autoretry_for=(Exception,), retry_backoff=True, max_retries=3)
+def send_password_reset_email(user_id) -> bool:
+    """Token is generated here, never put on the broker. Not idempotent-keyed: each request may mail."""
+    from django.contrib.auth.tokens import default_token_generator
+    from django.core.mail import send_mail
+    from django.utils.encoding import force_bytes
+    from django.utils.http import urlsafe_base64_encode
+
+    from accounts.models import User
+
+    user = User.objects.filter(pk=user_id, is_active=True).first()
+    if user is None:
+        return False
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    link = f"{settings.WEB_ORIGIN}/reset-password?uid={uid}&token={default_token_generator.make_token(user)}"
+    send_mail(
+        f"Reset your {settings.APP_BRAND_NAME} password",
+        f"Use this link to reset your password:\n{link}\n\nIf you did not ask for this, ignore this email.\n",
+        None,
+        [user.email],
+    )
+    return True
 
 
 @shared_task(autoretry_for=(Exception,), retry_backoff=True, max_retries=3)

@@ -33,6 +33,8 @@ class MockProvider:
             raise WebhookError("Missing timestamp") from exc
         if abs(now.timestamp() - ts) > settings.BILLING_WEBHOOK_TOLERANCE_SECONDS:
             raise WebhookError("Stale timestamp")
+        if not settings.BILLING_MOCK_WEBHOOK_SECRET:
+            raise WebhookError("Mock provider has no secret configured")
         expected = sign(body, ts)
         if not hmac.compare_digest(expected, headers.get("X-Mock-Signature", "")):
             raise WebhookError("Bad signature")

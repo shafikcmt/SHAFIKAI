@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
@@ -86,10 +87,19 @@ def handle_event(event: ParsedEvent, provider: str, now: datetime | None = None)
     )
     if not created:
         return "duplicate"
-    workspace = Workspace.objects.select_for_update().filter(pk=event.workspace_id).first()
+    try:
+        workspace = Workspace.objects.select_for_update().filter(pk=event.workspace_id).first()
+    except (ValueError, ValidationError):
+        workspace = None
     plan = Plan.objects.filter(code=event.plan_code).first()
     if workspace is None or plan is None:
         return "ignored"  # verified but refers to nothing we know; recorded for audit
+    if event.type == "payment.succeeded" and (
+        event.currency not in {"BDT", "USD"} or event.amount_minor < plan.price(event.currency)
+    ):
+        # A "paid" event for less than the plan costs (or in an unknown currency) never grants access.
+        record("billing.event_rejected", workspace=workspace, provider=provider, reason="amount")
+        return "ignored"
     sub = Subscription.objects.select_for_update().filter(workspace=workspace).first()
 
     if event.type == "payment.succeeded":

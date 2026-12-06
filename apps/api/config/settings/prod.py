@@ -7,7 +7,15 @@ from django.core.exceptions import ImproperlyConfigured
 from .base import *  # noqa: F403
 from .base import env_bool, env_list
 
-_REQUIRED = ("DJANGO_SECRET_KEY", "DATABASE_URL", "FIELD_ENCRYPTION_KEY", "DJANGO_ALLOWED_HOSTS")
+_REQUIRED = (
+    "DJANGO_SECRET_KEY",
+    "DATABASE_URL",
+    "FIELD_ENCRYPTION_KEY",
+    "DJANGO_ALLOWED_HOSTS",
+    "WEB_ORIGIN",
+    "CSRF_TRUSTED_ORIGINS",
+    "TRUSTED_PROXY_COUNT",  # explicit: 0 = no proxy, 1 = one reverse proxy ...
+)
 _missing = [name for name in _REQUIRED if not os.environ.get(name)]
 if _missing:
     raise ImproperlyConfigured(f"Missing required environment variables: {', '.join(_missing)}")
@@ -40,3 +48,24 @@ if TELEGRAM_MODE == "live" and not (TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECR
     )
 if EMAIL_BACKEND.endswith("console.EmailBackend"):  # noqa: F405
     raise ImproperlyConfigured("Set a real EMAIL_BACKEND (e.g. SMTP) in production")
+
+# --- M9 hardening: validate what would otherwise fail late or open ---
+if len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure") or "dev-only" in SECRET_KEY:
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be a long random value (50+ chars)")
+try:
+    from cryptography.fernet import Fernet
+
+    Fernet(FIELD_ENCRYPTION_KEY.encode())
+except Exception as exc:  # noqa: BLE001
+    raise ImproperlyConfigured("FIELD_ENCRYPTION_KEY must be a valid Fernet key") from exc
+if not WEB_ORIGIN.startswith("https://"):  # noqa: F405
+    raise ImproperlyConfigured("WEB_ORIGIN must be an https:// origin in production")
+if any(not o.startswith("https://") for o in CSRF_TRUSTED_ORIGINS):
+    raise ImproperlyConfigured("CSRF_TRUSTED_ORIGINS must all be https:// in production")
+if any(h in {"*", ""} for h in ALLOWED_HOSTS):
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must list explicit hosts")
+if BILLING_MODE == "sandbox" and not (PADDLE_WEBHOOK_SECRET or SSLCOMMERZ_STORE_PASSWORD):  # noqa: F405
+    raise ImproperlyConfigured("BILLING_MODE=sandbox needs at least one provider webhook secret")
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"

@@ -26,9 +26,9 @@ VALIDATE_URL = "https://sandbox.sslcommerz.com/validator/api/validationserverAPI
 def compute_verify_sign(fields: dict[str, str], password: str) -> str:
     keys = [k for k in fields.get("verify_key", "").split(",") if k]
     data = {k: fields.get(k, "") for k in keys}
-    data["store_passwd"] = hashlib.md5(password.encode()).hexdigest()  # noqa: S324 (provider spec)
+    data["store_passwd"] = hashlib.md5(password.encode(), usedforsecurity=False).hexdigest()  # noqa: S324 (provider spec)
     joined = "&".join(f"{k}={data[k]}" for k in sorted(data))
-    return hashlib.md5(joined.encode()).hexdigest()  # noqa: S324 (provider spec)
+    return hashlib.md5(joined.encode(), usedforsecurity=False).hexdigest()  # noqa: S324 (provider spec)
 
 
 def validate_with_gateway(val_id: str) -> dict:

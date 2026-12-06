@@ -94,11 +94,21 @@ CELERY_TASK_TIME_LIMIT = 300
 
 WEB_ORIGIN = os.environ.get("WEB_ORIGIN", "http://localhost:3000")
 
+# Number of reverse proxies we control in front of the API (0 = none: X-Forwarded-For is ignored).
+TRUSTED_PROXY_COUNT = int(os.environ.get("TRUSTED_PROXY_COUNT", "0"))
+
 REST_FRAMEWORK = {
+    "NUM_PROXIES": TRUSTED_PROXY_COUNT,
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_THROTTLE_RATES": {
+        "anon": os.environ.get("THROTTLE_ANON", "300/min"),
+        "user": os.environ.get("THROTTLE_USER", "600/min"),
         "login": os.environ.get("THROTTLE_LOGIN", "5/min"),
         "signup": os.environ.get("THROTTLE_SIGNUP", "10/hour"),
         "password_reset": os.environ.get("THROTTLE_PASSWORD_RESET", "5/hour"),
@@ -206,3 +216,7 @@ DESKTOP_ORIGINS = env_list(
 )
 DESKTOP_AUTH_CODE_TTL_SECONDS = 120
 DESKTOP_DEVICE_ONLINE_SECONDS = 300
+
+# --- M9: per-account login lockout ---
+LOGIN_MAX_FAILURES = int(os.environ.get("LOGIN_MAX_FAILURES", "10"))
+LOGIN_FAILURE_WINDOW_SECONDS = 15 * 60

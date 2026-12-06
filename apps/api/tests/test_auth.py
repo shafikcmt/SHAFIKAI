@@ -76,9 +76,10 @@ def test_session_cookie_flags(api, alice):
     assert cookie["httponly"] and cookie["samesite"] == "Lax"
 
 
-def test_password_reset_flow_and_no_enumeration(api, alice):
-    unknown = api.post("/api/auth/password-reset/", {"email": "nobody@example.com"})
-    known = api.post("/api/auth/password-reset/", {"email": "alice@example.com"})
+def test_password_reset_flow_and_no_enumeration(api, alice, django_capture_on_commit_callbacks):
+    with django_capture_on_commit_callbacks(execute=True):
+        unknown = api.post("/api/auth/password-reset/", {"email": "nobody@example.com"})
+        known = api.post("/api/auth/password-reset/", {"email": "alice@example.com"})
     assert unknown.status_code == known.status_code == 200
     assert unknown.json() == known.json()
     assert len(mail.outbox) == 1

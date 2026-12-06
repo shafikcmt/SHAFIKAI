@@ -297,13 +297,12 @@ def test_set_webhook_command_sends_secret(monkeypatch):
         call_command("telegram_set_webhook", "https://example.com/x")
 
 
+from tests.test_prod_settings import PROD_ENV  # noqa: E402
+
+
 def test_prod_settings_refuse_mock_telegram_and_console_email():
     base = {
-        "DJANGO_SECRET_KEY": "x" * 50,
-        "DATABASE_URL": "postgres://u:p@h/d",
-        "FIELD_ENCRYPTION_KEY": "k",
-        "DJANGO_ALLOWED_HOSTS": "example.com",
-        "PATH": "",
+        **PROD_ENV,
     }
     code = "import config.settings.prod"
     for extra, needle in (
