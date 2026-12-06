@@ -19,6 +19,7 @@ from channels.tasks import send_password_reset_email, send_welcome_email
 from workspaces.models import Workspace
 from workspaces.services import create_personal_workspace
 
+from . import invites
 from .models import User
 from .serializers import (
     LoginSerializer,
@@ -49,23 +50,47 @@ class CsrfView(PublicView):
         return Response({"csrfToken": get_token(request)})
 
 
+class RegistrationView(PublicView):
+    """Lets the sign-up page know whether an invite code is needed."""
+
+    def get(self, request):
+        return Response({"mode": settings.REGISTRATION_MODE})
+
+
 class SignupView(PublicView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "signup"
 
     def post(self, request):
+        invite_only = settings.REGISTRATION_MODE != "open"
+        raw = request.data if hasattr(request.data, "get") else {}
+        if invite_only:
+            # Checked BEFORE validation so uninvited callers learn nothing (not even whether an
+            # account exists) and weak-password/duplicate errors can't be used as an oracle.
+            try:
+                invites.check(str(raw.get("invite_code", "")), str(raw.get("email", "")))
+            except invites.InviteError as exc:
+                record("auth.signup_rejected", request=request, reason="invite")
+                return Response({"detail": exc.message, "code": "invite_required"}, status=403)
         s = SignupSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         d = s.validated_data
-        user = User.objects.create_user(
-            username=d["email"],
-            email=d["email"],
-            password=d["password"],
-            first_name=d.get("first_name", ""),
-        )
-        ws = create_personal_workspace(user)
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=d["email"],
+                    email=d["email"],
+                    password=d["password"],
+                    first_name=d.get("first_name", ""),
+                )
+                if invite_only:
+                    invites.consume(d.get("invite_code", ""), d["email"], user)
+                ws = create_personal_workspace(user)
+        except invites.InviteError as exc:  # raced: the invite was used by a parallel request
+            record("auth.signup_rejected", request=request, reason="invite_raced")
+            return Response({"detail": exc.message, "code": "invite_required"}, status=403)
         login(request, user)
-        record("auth.signup", request=request, actor=user, workspace=ws)
+        record("auth.signup", request=request, actor=user, workspace=ws, invited=invite_only)
         transaction.on_commit(lambda: send_welcome_email.delay(str(user.pk)))
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
 

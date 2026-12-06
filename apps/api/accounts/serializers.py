@@ -9,6 +9,7 @@ class SignupSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
     first_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
+    invite_code = serializers.CharField(required=False, allow_blank=True, max_length=200)
 
     def validate_email(self, value: str) -> str:
         value = value.lower()

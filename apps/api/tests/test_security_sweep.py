@@ -18,6 +18,7 @@ PUBLIC = {
     "api/health/",
     "api/auth/csrf/",
     "api/auth/signup/",
+    "api/auth/registration/",
     "api/auth/login/",
     "api/auth/password-reset/",
     "api/auth/password-reset/confirm/",

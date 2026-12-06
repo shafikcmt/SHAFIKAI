@@ -25,3 +25,4 @@ PADDLE_PRICE_IDS = {"starter": "pri_starter", "pro": "pri_pro"}
 TELEGRAM_MODE = "mock"
 TELEGRAM_WEBHOOK_SECRET = "test-telegram-secret"
 TELEGRAM_BOT_USERNAME = "test_bot"
+REGISTRATION_MODE = "open"  # existing tests sign up freely; invite tests override this

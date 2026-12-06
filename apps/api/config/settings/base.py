@@ -223,3 +223,10 @@ DESKTOP_TOKEN_IDLE_DAYS = 60  # unused device tokens stop working (sliding expir
 LOGIN_MAX_FAILURES = int(os.environ.get("LOGIN_MAX_FAILURES", "10"))
 LOGIN_FAILURE_WINDOW_SECONDS = 15 * 60
 ADMIN_LOGIN_PER_MINUTE = int(os.environ.get("ADMIN_LOGIN_PER_MINUTE", "10"))
+
+# --- M9.1: registration. Fail closed: invite-only unless explicitly "open" (dev/CI only). ---
+REGISTRATION_MODE = os.environ.get("REGISTRATION_MODE", "invite")  # invite | open
+if REGISTRATION_MODE not in {"invite", "open"}:
+    from django.core.exceptions import ImproperlyConfigured as _IC
+
+    raise _IC("REGISTRATION_MODE must be 'invite' or 'open'")

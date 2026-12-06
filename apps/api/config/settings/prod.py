@@ -14,6 +14,7 @@ _REQUIRED = (
     "DJANGO_ALLOWED_HOSTS",
     "WEB_ORIGIN",
     "CSRF_TRUSTED_ORIGINS",
+    "REGISTRATION_MODE",  # explicit: must be "invite" during the private beta
     "TRUSTED_PROXY_COUNT",  # explicit: 0 = no proxy, 1 = one reverse proxy ...
 )
 _missing = [name for name in _REQUIRED if not os.environ.get(name)]
@@ -69,3 +70,7 @@ if BILLING_MODE == "sandbox" and not (PADDLE_WEBHOOK_SECRET or SSLCOMMERZ_STORE_
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
+if REGISTRATION_MODE != "invite":  # noqa: F405
+    raise ImproperlyConfigured("REGISTRATION_MODE must be 'invite' in production (private beta)")
+if BILLING_MODE != "disabled":  # noqa: F405
+    raise ImproperlyConfigured("BILLING_MODE must be 'disabled' during the private beta")

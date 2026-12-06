@@ -23,6 +23,7 @@ PROD_ENV = {
     "CSRF_TRUSTED_ORIGINS": "https://app.example.com",
     "TRUSTED_PROXY_COUNT": "1",
     "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+    "REGISTRATION_MODE": "invite",
     "PATH": "",
 }
 
@@ -55,7 +56,12 @@ def test_prod_baseline_env_is_accepted():
         ({"DJANGO_ALLOWED_HOSTS": "*"}, "ALLOWED_HOSTS"),
         ({"TRUSTED_PROXY_COUNT": None}, "TRUSTED_PROXY_COUNT"),
         ({"BILLING_MODE": "live"}, "BILLING_MODE"),
-        ({"BILLING_MODE": "sandbox"}, "webhook secret"),
+        (
+            {"BILLING_MODE": "sandbox", "PADDLE_WEBHOOK_SECRET": "x"},
+            "BILLING_MODE must be 'disabled'",
+        ),
+        ({"REGISTRATION_MODE": "open"}, "REGISTRATION_MODE"),
+        ({"REGISTRATION_MODE": None}, "REGISTRATION_MODE"),
         ({"BILLING_MOCK_PROVIDER": "true"}, "BILLING_MOCK_PROVIDER"),
         ({"FREELLMAPI_ENABLED": "true"}, "FREELLMAPI_ENABLED"),
     ],
