@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "tasks",
     "billing",
     "voice",
+    "channels",
     "ai_gateway",
     "core",
 ]
@@ -182,3 +183,17 @@ VOICE_LANGUAGES = ("en", "bn")
 
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+
+# --- M6: Telegram + email ---
+TELEGRAM_MODE = os.environ.get("TELEGRAM_MODE", "disabled")  # disabled | mock | live
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "")
+TELEGRAM_LINK_CODE_TTL_SECONDS = 600
+TELEGRAM_LINK_MAX_ATTEMPTS = 5  # per Telegram user per 10 minutes
+TELEGRAM_MAX_INPUT_CHARS = 4000
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")  # e.g. smtp.resend.com
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "465"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")  # Resend SMTP user is "resend"
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")  # Resend API key
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", True)

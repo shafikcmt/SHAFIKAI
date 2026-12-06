@@ -11,6 +11,8 @@ urlpatterns = [
     path("api/workspaces/<uuid:ws>/", include("billing.workspace_urls")),
     path("api/workspaces/<uuid:ws>/", include("voice.urls")),
     path("api/billing/", include("billing.urls")),
+    path("api/channels/", include("channels.urls")),
+    path("api/workspaces/<uuid:ws>/", include("channels.workspace_urls")),
     path("api/workspaces/<uuid:ws>/conversations/", include("conversations.urls")),
 ]
 

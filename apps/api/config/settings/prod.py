@@ -31,3 +31,12 @@ FIELD_ENCRYPTION_KEY = os.environ["FIELD_ENCRYPTION_KEY"]
 
 if env_bool("BILLING_MOCK_PROVIDER", False):
     raise ImproperlyConfigured("BILLING_MOCK_PROVIDER must be false in production")
+
+if TELEGRAM_MODE == "mock":  # noqa: F405
+    raise ImproperlyConfigured("TELEGRAM_MODE must not be 'mock' in production")
+if TELEGRAM_MODE == "live" and not (TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET):  # noqa: F405
+    raise ImproperlyConfigured(
+        "TELEGRAM_MODE=live needs TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET"
+    )
+if EMAIL_BACKEND.endswith("console.EmailBackend"):  # noqa: F405
+    raise ImproperlyConfigured("Set a real EMAIL_BACKEND (e.g. SMTP) in production")

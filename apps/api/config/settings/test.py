@@ -22,3 +22,6 @@ SSLCOMMERZ_STORE_PASSWORD = "teststore@ssl"
 PADDLE_WEBHOOK_SECRET = "test-paddle-secret"
 PADDLE_API_KEY = "test-paddle-key"
 PADDLE_PRICE_IDS = {"starter": "pri_starter", "pro": "pri_pro"}
+TELEGRAM_MODE = "mock"
+TELEGRAM_WEBHOOK_SECRET = "test-telegram-secret"
+TELEGRAM_BOT_USERNAME = "test_bot"

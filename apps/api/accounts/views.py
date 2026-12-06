@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
+from django.db import transaction
 from django.middleware.csrf import get_token
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -13,6 +14,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from audit.services import record
+from channels.tasks import send_welcome_email
 from workspaces.models import Workspace
 from workspaces.services import create_personal_workspace
 
@@ -63,6 +65,7 @@ class SignupView(PublicView):
         ws = create_personal_workspace(user)
         login(request, user)
         record("auth.signup", request=request, actor=user, workspace=ws)
+        transaction.on_commit(lambda: send_welcome_email.delay(str(user.pk)))
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
 
 

@@ -9,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from audit.services import record
+from channels.tasks import send_receipt_email
 from workspaces.models import Workspace
 
 from . import ledger
@@ -92,7 +93,7 @@ def handle_event(event: ParsedEvent, provider: str, now: datetime | None = None)
     sub = Subscription.objects.select_for_update().filter(workspace=workspace).first()
 
     if event.type == "payment.succeeded":
-        Payment.objects.get_or_create(
+        payment, _ = Payment.objects.get_or_create(
             provider=provider,
             provider_payment_id=event.provider_payment_id,
             defaults={
@@ -103,6 +104,7 @@ def handle_event(event: ParsedEvent, provider: str, now: datetime | None = None)
                 "status": PaymentStatus.SUCCEEDED,
             },
         )
+        transaction.on_commit(lambda: send_receipt_email.delay(str(payment.pk)))
         base = max(now, sub.current_period_end) if sub and sub.current_period_end else now
         fields = {
             "plan": plan,
