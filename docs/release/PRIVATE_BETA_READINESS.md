@@ -71,3 +71,41 @@ See `docs/security/M9-SECURITY-REVIEW.md`. Most relevant to a private beta: R2 n
 4. Set `SENTRY_DSN`; trigger a test error and confirm it arrives scrubbed. Set repo variable `UPTIME_API_URL`; after the owner-approved merge, confirm the uptime workflow runs and opens/closes an incident.
 5. Run `pg_backup.sh` with a real `BACKUP_UPLOAD_CMD`, enable the systemd timer and a dead-man's-switch; store the age identity and `FIELD_ENCRYPTION_KEY` outside the DB host.
 6. Run `pg_restore_verify.sh` on the staging host from the off-host copy with the separately stored `FIELD_ENCRYPTION_KEY` — PASS including `verify_byok`.
+
+---
+# M9.2 — Staging verification (HEAD `186dbdf`, CI green on that commit: run 47612037380)
+
+**Result: 0 of 6 conditions verified. Recommendation: NO-GO (unchanged).** M9.2 needs things this session does not have, so nothing was run and nothing is marked passed.
+
+## What was checked in this session (2026-12-06)
+| Check | Result |
+|---|---|
+| Provider/SMTP/Sentry/backup credentials present in the session environment (names only, values never printed) | None (only the platform's own `ANTHROPIC_BASE_URL` proxy variable, which is not a test key and is not used) |
+| Staging host / computer attached (`list_computer_folders`) | None: `folders: []` |
+| Repository variables / environments (`UPTIME_API_URL`, staging environment) | Not readable: the GitHub proxy returns 403 for Actions variables and environments |
+| Outbound path to the real Anthropic API with a test key | `request_credential` is refused for Anthropic hosts in this environment, so no key can be provided here |
+
+## The six conditions
+| # | Condition | Status | Blocker |
+|---|---|---|---|
+| 1 | Real Anthropic inference (`verify_live_llm --model claude-fast`) | **NOT VERIFIED** | no usable test key path in this environment |
+| 2 | Real SMTP delivery (`send_test_email`) | **NOT VERIFIED** | no SMTP credentials/network route |
+| 3 | Staging TLS, proxy count, admin restriction (`check_prod_config.py`) | **NOT VERIFIED** | no staging host (local rehearsal 12/12 is not a substitute) |
+| 4 | Off-host encrypted backup + restore | **NOT VERIFIED** | no off-host target |
+| 5 | Sentry delivery + uptime alert | **NOT VERIFIED** | no DSN; uptime workflow runs only on the default branch after an approved merge and needs `UPTIME_API_URL` |
+| 6 | Staging restore with the separately stored `FIELD_ENCRYPTION_KEY` | **NOT VERIFIED** | no staging host; key custody is outside this session by design |
+
+## How to complete it (run on the staging host or an operator machine; paste redacted output under each heading)
+Never paste keys, DSNs, passwords or age identities. Run these with values supplied through the host's secret store.
+
+1. **LLM:** `AI_ALLOW_LIVE_CALLS=true VERIFY_LLM_API_KEY=… python manage.py verify_live_llm --model claude-fast` — expect `LIVE PROVIDER CHECK: PASS` with non-zero input/output tokens.
+2. **SMTP:** `python manage.py send_test_email <inbox you control>` — expect `SMTP CHECK: PASS`, then confirm inbox placement and SPF/DKIM/DMARC. Also trigger a password reset for an invited test user.
+3. **Prod config:** `python tools/ops/check_prod_config.py --api-url https://<api> --web-url https://<web> --http-url http://<api> --expect-admin-blocked --probe-throttle` — all checks must pass with the real certificate and real `TRUSTED_PROXY_COUNT`; confirm `/admin/` is unreachable from a non-allow-listed network.
+4. **Backup:** `tools/ops/pg_backup.sh` with the real `BACKUP_UPLOAD_CMD`; confirm the object exists off-host; enable `shafik-backup.timer` and a dead-man's-switch.
+5. **Sentry/uptime:** set `SENTRY_DSN`, raise a deliberate test error, confirm the event arrives with no body/cookie/header/user data; set repo variable `UPTIME_API_URL`, and after the owner-approved merge confirm the uptime workflow opens and closes an `incident` issue (stop the API briefly to prove it).
+6. **Restore:** on the staging host, from the off-host copy, `tools/ops/pg_restore_verify.sh` with the age identity and the separately stored `FIELD_ENCRYPTION_KEY` — expect checksum, row counts, migrations and `verify_byok failed=0`.
+
+Constraints held: `BILLING_MODE=disabled`, invite-only registration, no public signup, no desktop distribution, no merge, no deployment; PR #1 remains a draft.
+
+## GO/NO-GO for an invited web-only private beta
+**NO-GO.** Flip to GO only when all six rows above read VERIFIED with redacted output recorded here.
