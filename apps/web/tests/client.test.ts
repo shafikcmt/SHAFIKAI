@@ -27,6 +27,10 @@ describe("apiFetch", () => {
     expect(err).toBeInstanceOf(ApiError);
     expect(formatErrors(err)).toBe("Too short.");
   });
+  it("shows the server message for plan limits instead of a generic rate-limit text", () => {
+    const e = new ApiError(429, { detail: "Daily message limit reached.", code: "limit_exceeded" });
+    expect(formatErrors(e)).toBe("Daily message limit reached.");
+  });
   it("gives a clear rate-limit message", () => {
     expect(formatErrors(new ApiError(429, {}))).toMatch(/Too many attempts/);
   });

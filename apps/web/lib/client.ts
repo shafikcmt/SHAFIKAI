@@ -46,6 +46,7 @@ export function resetCsrfCache() {
 
 export function formatErrors(err: unknown): string {
   if (!(err instanceof ApiError)) return "Something went wrong. Try again.";
+  if (err.body.code === "limit_exceeded") return err.message; // plan limit: show the server's message
   if (err.status === 429) return "Too many attempts. Please wait a minute and try again.";
   const fields = Object.entries(err.body)
     .filter(([k]) => k !== "detail")
@@ -105,3 +106,30 @@ export type Billing = {
 };
 
 export type Me = { id: string; email: string; first_name: string; workspaces: { id: string; name: string }[] };
+
+/** Multipart upload (browser sets the boundary). Same session cookie + CSRF as apiFetch. */
+export async function apiForm<T>(path: string, form: FormData, fetcher: typeof fetch = fetch): Promise<T> {
+  const res = await fetcher(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "X-CSRFToken": await getCsrf(fetcher) },
+    body: form,
+  });
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data as T;
+}
+
+/** POST JSON and return the raw response body (for audio from /voice/speak/). */
+export async function apiBlob(path: string, body: unknown, fetcher: typeof fetch = fetch): Promise<Blob> {
+  const res = await fetcher(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": await getCsrf(fetcher) },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))) as Record<string, unknown>);
+  return res.blob();
+}
+
+export type VoiceUsage = { plan: string; used_seconds: number; limit_seconds: number };

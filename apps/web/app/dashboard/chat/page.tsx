@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { Markdown } from "@/components/markdown";
 import { PendingApprovals } from "@/components/pending-approvals";
+import { PushToTalk } from "@/components/push-to-talk";
+import { ReadAloud } from "@/components/read-aloud";
 import { streamMessage } from "@/lib/chat";
 import {
   apiFetch,
@@ -30,6 +32,7 @@ export default function ChatPage() {
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [agentMode, setAgentMode] = useState(true);
+  const [voiceLang, setVoiceLang] = useState<"en" | "bn">("en");
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [approvalVersion, setApprovalVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -174,6 +177,9 @@ export default function ChatPage() {
             >
               {m.role === "assistant" ? <Markdown>{m.content || "…"}</Markdown> : <p className="whitespace-pre-wrap">{m.content}</p>}
               {m.status === "cancelled" && <p className="mt-1 text-xs text-zinc-500">Stopped</p>}
+              {m.role === "assistant" && m.content && ws && !m.id.startsWith("draft-") && (
+                <ReadAloud workspaceId={ws} text={m.content} onError={setError} />
+              )}
             </div>
           ))}
         </div>
@@ -211,6 +217,15 @@ export default function ChatPage() {
             <input type="checkbox" checked={agentMode} onChange={(e) => setAgentMode(e.target.checked)} />
             Agent
           </label>
+          {ws && (
+            <>
+              <select aria-label="Voice language" value={voiceLang} onChange={(e) => setVoiceLang(e.target.value as "en" | "bn")} className="rounded border border-zinc-300 px-2 text-sm">
+                <option value="en">EN</option>
+                <option value="bn">বাং</option>
+              </select>
+              <PushToTalk workspaceId={ws} language={voiceLang} onTranscript={(t) => setInput((v) => (v ? `${v} ${t}` : t))} onError={setError} />
+            </>
+          )}
           <input
             aria-label="Message"
             value={input}

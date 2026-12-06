@@ -62,3 +62,9 @@ Default is `BILLING_MODE=disabled`. For local testing set `BILLING_MODE=sandbox`
 provider): Billing page -> Choose a plan -> "Sandbox checkout" -> simulate success/failure. No real money moves.
 The dev simulator is available only with `DEBUG` and the mock provider, and signs a real webhook internally.
 Signup/login rate limits can be raised for local e2e runs with `THROTTLE_SIGNUP=1000/hour`.
+
+## Voice (M5)
+Works with the mock voice provider by default (`VOICE_PROVIDER=mock`): hold the mic button in Chat, release to
+transcribe into the message box; "Read aloud" plays a short test tone. For real speech set
+`VOICE_PROVIDER=openai`, `AI_ALLOW_LIVE_CALLS=true` and an OpenAI key (platform key or the user's BYOK key).
+Playwright uses Chromium's fake microphone (`--use-fake-device-for-media-stream`), so no hardware is needed.

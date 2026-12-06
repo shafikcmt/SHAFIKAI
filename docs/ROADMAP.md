@@ -51,9 +51,9 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] `BILLING_MODE=live` only after owner approval (enforced: `live` is refused by settings)
 
 ## M5 — Voice
-- [ ] Push-to-talk in browser, visible mic indicator, no always-on recording
-- [ ] Pluggable STT/TTS adapters; Bangla + English tested
-- [ ] Voice minutes metered and limited per plan
+- [x] Push-to-talk in browser, visible mic indicator, no always-on recording
+- [x] Pluggable STT/TTS adapters; Bangla + English tested (**with the deterministic mock only; real recognition quality for Bangla is untested**)
+- [x] Voice minutes metered and limited per plan
 
 ## M6 — Telegram and email
 - [ ] Link Telegram account to workspace (one-time code)

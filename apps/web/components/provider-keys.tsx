@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import { apiFetch, formatErrors, type Credential, type Usage } from "@/lib/client";
+import { apiFetch, formatErrors, type Credential, type Usage, type VoiceUsage } from "@/lib/client";
+import { formatMinutes } from "@/lib/voice";
 
 const PROVIDERS = ["openai", "anthropic"];
 
@@ -10,6 +11,7 @@ export function ProviderKeys({ workspaceId }: { workspaceId: string }) {
   const base = `/api/workspaces/${workspaceId}`;
   const [creds, setCreds] = useState<Credential[]>([]);
   const [usage, setUsage] = useState<Usage | null>(null);
+  const [voice, setVoice] = useState<VoiceUsage | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -18,6 +20,7 @@ export function ProviderKeys({ workspaceId }: { workspaceId: string }) {
   useEffect(() => {
     apiFetch<Credential[]>(`${base}/credentials/`).then(setCreds).catch(() => setCreds([]));
     apiFetch<Usage>(`${base}/usage/`).then(setUsage).catch(() => setUsage(null));
+    apiFetch<VoiceUsage>(`${base}/voice/usage/`).then(setVoice).catch(() => setVoice(null));
   }, [base, version]);
 
   async function save(e: React.FormEvent<HTMLFormElement>) {
@@ -79,6 +82,7 @@ export function ProviderKeys({ workspaceId }: { workspaceId: string }) {
           <h2 className="text-lg font-semibold">Usage ({usage.plan} plan)</h2>
           <p>Today: {usage.daily_tokens.used.toLocaleString()} / {usage.daily_tokens.limit.toLocaleString()} tokens · {usage.daily_messages.used} / {usage.daily_messages.limit} messages</p>
           <p>This month: {usage.monthly_tokens.used.toLocaleString()} / {usage.monthly_tokens.limit.toLocaleString()} tokens</p>
+          {voice && <p data-testid="voice-usage">Voice this month: {formatMinutes(voice.used_seconds)} / {formatMinutes(voice.limit_seconds)} minutes</p>}
         </div>
       )}
     </section>
