@@ -42,3 +42,8 @@ With `DJANGO_DEBUG=true`:
 ```bash
 curl -s -X POST localhost:8000/api/dev/mock-completion/ -H 'content-type: application/json' -d '{"prompt":"hello"}'
 ```
+
+## Auth (M1)
+Browser flows use the session cookie + CSRF token (`GET /api/auth/csrf/`). Use one host consistently
+(e.g. everything on `127.0.0.1`): set `WEB_ORIGIN`, `CSRF_TRUSTED_ORIGINS` and `NEXT_PUBLIC_API_BASE_URL`
+to match. Password-reset emails print to the API console in dev (`console` email backend).

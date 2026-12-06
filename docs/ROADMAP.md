@@ -15,12 +15,12 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [ ] `docs/LOCAL_SETUP.md` commands verified
 
 ## M1 — Accounts and workspaces
-- [ ] Sign up, login, logout, password reset (console email in dev)
-- [ ] Session cookie + CSRF; login rate-limited
-- [ ] Personal workspace auto-created on signup; roles model ready
-- [ ] Every tenant endpoint scoped; cross-workspace access test returns 404
-- [ ] AuditEvent written for auth events (no secrets in payload)
-- [ ] Dashboard shell (sidebar, settings page)
+- [x] Sign up, login, logout, password reset (console email in dev)
+- [x] Session cookie + CSRF; login rate-limited
+- [x] Personal workspace auto-created on signup; roles model ready
+- [x] Every tenant endpoint scoped; cross-workspace access test returns 404
+- [x] AuditEvent written for auth events (no secrets in payload)
+- [x] Dashboard shell (sidebar, settings page)
 
 ## M2 — Chat and model gateway
 - [ ] Create/list/delete conversations; messages persisted

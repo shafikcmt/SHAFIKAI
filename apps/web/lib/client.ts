@@ -1,0 +1,56 @@
+import { API_BASE_URL } from "@/lib/api";
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public body: Record<string, unknown>,
+  ) {
+    super(typeof body.detail === "string" ? body.detail : `Request failed (${status})`);
+  }
+}
+
+let csrfToken: string | null = null;
+
+async function getCsrf(fetcher: typeof fetch): Promise<string> {
+  if (!csrfToken) {
+    const res = await fetcher(`${API_BASE_URL}/api/auth/csrf/`, { credentials: "include" });
+    csrfToken = ((await res.json()) as { csrfToken: string }).csrfToken;
+  }
+  return csrfToken;
+}
+
+/** Browser-side API call: session cookie + CSRF header. Never talks to an AI provider. */
+export async function apiFetch<T>(
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+  fetcher: typeof fetch = fetch,
+): Promise<T> {
+  const method = init.method ?? "GET";
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (method !== "GET") headers["X-CSRFToken"] = await getCsrf(fetcher);
+  const res = await fetcher(`${API_BASE_URL}${path}`, {
+    method,
+    headers,
+    credentials: "include",
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+  if (res.status === 204) return undefined as T;
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data as T;
+}
+
+export function resetCsrfCache() {
+  csrfToken = null;
+}
+
+export function formatErrors(err: unknown): string {
+  if (!(err instanceof ApiError)) return "Something went wrong. Try again.";
+  if (err.status === 429) return "Too many attempts. Please wait a minute and try again.";
+  const fields = Object.entries(err.body)
+    .filter(([k]) => k !== "detail")
+    .flatMap(([, v]) => (Array.isArray(v) ? v.map(String) : []));
+  return fields.length ? fields.join(" ") : err.message;
+}
+
+export type Me = { id: string; email: string; first_name: string; workspaces: { id: string; name: string }[] };
