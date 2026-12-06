@@ -161,3 +161,13 @@ def test_verify_byok_command_detects_wrong_key(db, alice, settings):
     )
     with pytest.raises(CommandError):
         call_command("verify_byok", stdout=StringIO())
+
+
+def test_verify_byok_min_rejects_a_vacuous_pass(db):
+    from io import StringIO
+
+    from django.core.management import CommandError, call_command
+
+    call_command("verify_byok", stdout=StringIO())  # empty table passes by default
+    with pytest.raises(CommandError, match="at least 1"):
+        call_command("verify_byok", "--min", "1", stdout=StringIO())

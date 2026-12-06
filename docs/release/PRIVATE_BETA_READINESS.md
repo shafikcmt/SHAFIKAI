@@ -55,7 +55,7 @@ Windows desktop app itself was never built or run (no Windows host).
 ## Production configuration / TLS / proxy / admin
 Local rehearsal only (prod settings under gunicorn behind local nginx with a self-signed cert, `TRUSTED_PROXY_COUNT=1`): 12/12 checks — settings load, TLS, health, HSTS, nosniff/XFO, http→https redirect, registration mode, uninvited signup 403, `/admin/` blocked, dev endpoint 404, spoofed `X-Forwarded-For` does not evade the login throttle, web security headers. The probe also correctly **failed** when I simulated a wrong proxy count, so it detects misconfiguration. Run on staging:
 ```bash
-python tools/ops/check_prod_config.py --api-url https://<staging-api> --web-url https://<staging-web> --http-url http://<staging-api> --expect-admin-blocked --probe-throttle
+python tools/ops/check_prod_config.py --api https://<staging-api> --web https://<staging-web> --http-url http://<staging-api> --expect-admin-blocked --probe-throttle
 ```
 
 ## Backup / restore evidence (local drill only)
@@ -100,7 +100,7 @@ Never paste keys, DSNs, passwords or age identities. Run these with values suppl
 
 1. **LLM:** `AI_ALLOW_LIVE_CALLS=true VERIFY_LLM_API_KEY=… python manage.py verify_live_llm --model claude-fast` — expect `LIVE PROVIDER CHECK: PASS` with non-zero input/output tokens.
 2. **SMTP:** `python manage.py send_test_email <inbox you control>` — expect `SMTP CHECK: PASS`, then confirm inbox placement and SPF/DKIM/DMARC. Also trigger a password reset for an invited test user.
-3. **Prod config:** `python tools/ops/check_prod_config.py --api-url https://<api> --web-url https://<web> --http-url http://<api> --expect-admin-blocked --probe-throttle` — all checks must pass with the real certificate and real `TRUSTED_PROXY_COUNT`; confirm `/admin/` is unreachable from a non-allow-listed network.
+3. **Prod config:** `python tools/ops/check_prod_config.py --api https://<api> --web https://<web> --http-url http://<api> --expect-admin-blocked --probe-throttle` — all checks must pass with the real certificate and real `TRUSTED_PROXY_COUNT`; confirm `/admin/` is unreachable from a non-allow-listed network.
 4. **Backup:** `tools/ops/pg_backup.sh` with the real `BACKUP_UPLOAD_CMD`; confirm the object exists off-host; enable `shafik-backup.timer` and a dead-man's-switch.
 5. **Sentry/uptime:** set `SENTRY_DSN`, raise a deliberate test error, confirm the event arrives with no body/cookie/header/user data; set repo variable `UPTIME_API_URL`, and after the owner-approved merge confirm the uptime workflow opens and closes an `incident` issue (stop the API briefly to prove it).
 6. **Restore:** on the staging host, from the off-host copy, `tools/ops/pg_restore_verify.sh` with the age identity and the separately stored `FIELD_ENCRYPTION_KEY` — expect checksum, row counts, migrations and `verify_byok failed=0`.
@@ -109,3 +109,13 @@ Constraints held: `BILLING_MODE=disabled`, invite-only registration, no public s
 
 ## GO/NO-GO for an invited web-only private beta
 **NO-GO.** Flip to GO only when all six rows above read VERIFIED with redacted output recorded here.
+
+---
+# M9.3 — Staging preparation (no verification performed)
+Added, still **NO-GO** and all six conditions **NOT VERIFIED**:
+- `docs/release/STAGING_VERIFICATION_RUNBOOK.md` — per condition: objective, env/credentials, exact commands, expected result, failure indicators, evidence to capture, precautions/redaction, rollback.
+- `docs/release/STAGING_EVIDENCE_LOG.md` — six rows, all NOT VERIFIED; the only place a row may become PASS (with an evidence reference).
+- `tools/ops/staging_preflight.py` — **configuration-only** preflight (no network, never prints secrets); a pass is not evidence.
+- Hardening found while writing the runbook: `pg_restore_verify.sh` now refuses to drop the database named in `DATABASE_URL` or an unsafe target name, and requires at least one decryptable BYOK key (`verify_byok --min`, default `BYOK_MIN=1`) so a restore of an empty credentials table can no longer "pass" the BYOK check vacuously. Corrected the documented `check_prod_config.py` flags (`--api`/`--web`) and the `BACKUP_UPLOAD_CMD` placeholder (`{file}`).
+- Found by re-running the local drill: `pg_restore_verify.sh` connected to PostgreSQL through ambient `PG*` variables instead of `DATABASE_URL` (failed with `role "root" does not exist` on a host without them). It now uses the server part of `DATABASE_URL` for every connection. Local re-drill after the change (**local, not staging, not evidence for condition 4/6**): fresh encrypted backup → restore PASS (`byok_credentials ok=1 failed=0`); wrong key → FAIL (`ok=0 failed=1`), exit 1. A backup that predated a migration was correctly rejected (`migrations pending`).
+- Local test results for this change set: API pytest **241 passed**, ruff clean, `makemigrations --check` clean, bandit `-ll` clean, web lint/typecheck clean + Vitest 32 passed, `cargo test` 15 passed. Playwright e2e is run by CI (the `e2e` job), not re-run locally for this docs/tooling-only change.
