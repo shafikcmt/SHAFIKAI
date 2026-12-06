@@ -62,11 +62,11 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] Transactional email (Resend/SMTP) for signup, receipts, digest (**tested with the in-memory backend only; not sent through a real SMTP/Resend account**)
 
 ## M7 — Windows desktop (Tauri)
-- [ ] Packaging proof of concept (signed installer plan documented)
-- [ ] Login via browser handoff; uses cloud API only
-- [ ] Global hotkey, floating bar, push-to-talk
-- [ ] Allowlisted local actions (open app, media control) each behind user permission
-- [ ] Device activation + revoke; plan device limit
+- [x] Packaging proof of concept (signed installer plan documented) (**plan in `docs/DESKTOP_PACKAGING.md`; the Windows installer was never built, signed or run — only `cargo check` for Linux and `x86_64-pc-windows-gnu` and a manual-dispatch workflow**)
+- [x] Login via browser handoff; uses cloud API only (**server flow + web page tested (pytest, Playwright with a simulated desktop); the Rust loopback listener is unit-tested only for parsing, not run end to end**)
+- [x] Global hotkey, floating bar, push-to-talk (**implemented, compiles; never executed — no Windows/WebView2 here**)
+- [x] Allowlisted local actions (open app, media control) each behind user permission (**allowlist + approval gating tested server-side and in the Rust core; the native dialog and `SendInput`/process launch are untested**)
+- [x] Device activation + revoke; plan device limit (**tested; limits 1/2/5 are provisional**)
 
 ## Later
 Developer Agent (GitHub read-only first), Business Agent (mock adapters first), WhatsApp Business, organizations/teams, enterprise, public beta hardening (load + security testing, backup restore drill).

@@ -1,0 +1,13 @@
+[package]
+name = "shafik-desktop-core"
+version = "0.1.0"
+edition = "2021"
+description = "Pure, platform-independent logic of the desktop client: PKCE, loopback callback parsing, allowlisted device actions."
+publish = false
+
+[dependencies]
+base64 = "0.22"
+rand = "0.8"
+sha2 = "0.10"
+url = "2"
+serde_json = "1"

@@ -82,3 +82,9 @@ For a real bot: create one with @BotFather, set `TELEGRAM_MODE=live`, `TELEGRAM_
 `python manage.py telegram_set_webhook https://<host>/api/channels/telegram/webhook/` (from the deploy workflow).
 Email in dev prints to the console. For Resend SMTP set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`,
 `EMAIL_HOST=smtp.resend.com`, `EMAIL_HOST_USER=resend`, `EMAIL_HOST_PASSWORD=<api key>`, `DEFAULT_FROM_EMAIL=<verified sender>`.
+
+## Desktop client (M7)
+Server side needs nothing extra: `DESKTOP_ORIGINS` (default Tauri origins) and `THROTTLE_DESKTOP_TOKEN` (default `20/min`) are optional.
+Device limits per plan are editable in the Django admin (`Plan.device_limit`).
+Rust core tests run anywhere: `cd apps/desktop/core && cargo test`. The Windows app itself must be built/run on Windows (see `docs/DESKTOP_PACKAGING.md`).
+Try the handoff without the app by opening `/dashboard/desktop/authorize?redirect_uri=http://127.0.0.1:53682/callback&code_challenge=<43-char S256>&state=<8+ chars>` while logged in.

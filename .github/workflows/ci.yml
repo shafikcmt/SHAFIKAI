@@ -32,6 +32,14 @@ jobs:
         env: {DJANGO_SETTINGS_MODULE: config.settings.dev}
       - run: pytest
 
+  desktop-core:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: apps/desktop/core}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+
   web:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: apps/web}}

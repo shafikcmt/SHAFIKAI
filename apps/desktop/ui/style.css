@@ -1,0 +1,13 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; padding: 12px; background: Canvas; color: CanvasText; }
+[hidden] { display: none !important; }
+h1 { font-size: 1.1rem; margin: 0 0 8px; }
+form { display: flex; gap: 8px; }
+input { flex: 1; padding: 8px; font-size: 1rem; }
+button { padding: 8px 12px; font-size: 0.9rem; white-space: nowrap; flex-shrink: 0; cursor: pointer; }
+button.link { background: none; border: 0; text-decoration: underline; padding: 0; }
+#ptt.on { background: #b91c1c; color: #fff; }
+#mic { color: #b91c1c; margin: 6px 0 0; }
+#reply { margin-top: 10px; max-height: 240px; overflow: auto; white-space: pre-wrap; }
+#reply .note { opacity: 0.75; font-size: 0.85rem; }
+footer { display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.8rem; opacity: 0.8; }

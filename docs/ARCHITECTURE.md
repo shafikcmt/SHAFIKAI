@@ -20,7 +20,7 @@
 ```
 apps/web            Next.js app (App Router, TS, Tailwind, shadcn/ui)
 apps/api            Django project (config/ + domain apps)
-apps/desktop        Tauri 2 client (placeholder until M7)
+apps/desktop        Tauri 2 thin client (M7): `core/` tested Rust logic, `src-tauri/` shell, `ui/`
 packages/api-client Typed client generated from the OpenAPI schema
 packages/shared-types
 infra/              docker-compose.yml, Dockerfiles
@@ -44,7 +44,7 @@ Future-only folders contain just a README saying what will go there.
 | `billing` | Plan, Subscription, Payment, CreditLedger, provider adapters (SSLCOMMERZ, Paddle) | M4 |
 | `voice` | STT/TTS adapters, voice session limits | M5 |
 | `channels` | Telegram, email, webhook events, idempotency | M6 |
-| `licenses` | Desktop device activation | M7 |
+| `licenses` | Desktop device activation (PKCE handoff), device tokens, revoke | M7 |
 
 ## 5. Key flows
 **Chat request (M2+):** browser → `POST /api/conversations/{id}/messages/` (session cookie + CSRF) → permission + workspace check → plan limit + budget **reservation** → Celery/stream runs `ai_gateway` → SSE tokens to browser → **settle** usage event (provider, model, tokens, cost) → audit.
