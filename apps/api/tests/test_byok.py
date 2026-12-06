@@ -6,7 +6,7 @@ from django.test import override_settings
 
 from ai_gateway import crypto
 from ai_gateway.models import ProviderCredential
-from tests.helpers import parse_sse
+from tests.helpers import parse_sse, set_free_limits
 from usage.models import UsageEvent
 from workspaces.models import Membership, Workspace
 
@@ -97,12 +97,8 @@ def test_byok_chat_uses_user_key_skips_platform_limits_and_records_source(api, w
     _fake_litellm(monkeypatch, calls)
     api.post(f"/api/workspaces/{ws.id}/credentials/", {"provider": "openai", "api_key": KEY})
     cid = api.post(f"/api/workspaces/{ws.id}/conversations/", {}).json()["id"]
-    limits = {
-        "free": {"daily_tokens": 1, "monthly_tokens": 1, "daily_messages": 0},
-        "starter": {},
-        "pro": {},
-    }
-    with override_settings(AI_ALLOW_LIVE_CALLS=True, PLAN_LIMITS=limits):
+    set_free_limits(daily_tokens=1, monthly_tokens=1, daily_messages=0)
+    with override_settings(AI_ALLOW_LIVE_CALLS=True):
         r = api.post(
             f"/api/workspaces/{ws.id}/conversations/{cid}/messages/",
             {"content": "hi", "model": "openai-large"},

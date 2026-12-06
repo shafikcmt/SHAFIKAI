@@ -6,6 +6,7 @@ from agents.planner import Action, Context, LLMPlanner
 from agents.tools import AUTO_RUN_RISKS, TOOLS
 from memory.models import MemoryItem
 from tasks.models import Note, Reminder
+from tests.helpers import set_free_limits
 from usage.models import UsageEvent
 from workspaces.models import Workspace
 
@@ -110,13 +111,8 @@ def test_cost_cap_stops_run(api, ws, monkeypatch):
 
 
 def test_run_blocked_by_usage_limit_before_any_work(api, ws):
-    limits = {
-        "free": {"daily_tokens": 10, "monthly_tokens": 10, "daily_messages": 5},
-        "starter": {},
-        "pro": {},
-    }
-    with override_settings(PLAN_LIMITS=limits):
-        r = run(api, ws, "hi")
+    set_free_limits(daily_tokens=10, monthly_tokens=10, daily_messages=5)
+    r = run(api, ws, "hi")
     assert r.status_code == 429 and AgentRun.objects.count() == 0
 
 

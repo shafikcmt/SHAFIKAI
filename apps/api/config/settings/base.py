@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "memory",
     "agents",
     "tasks",
+    "billing",
     "ai_gateway",
     "core",
 ]
@@ -127,6 +128,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # --- M2: plan limits and default models (replaced by DB-driven plans in M4) ---
+# Fallback only: the DB `billing.Plan` rows (seeded from these) are authoritative.
 PLAN_LIMITS = {
     "free": {"daily_tokens": 20_000, "monthly_tokens": 300_000, "daily_messages": 30},
     "starter": {"daily_tokens": 100_000, "monthly_tokens": 2_000_000, "daily_messages": 200},
@@ -143,4 +145,25 @@ EMBEDDING_DIM = 64
 MEMORY_TOP_K = 3
 CELERY_BEAT_SCHEDULE = {
     "daily-digest": {"task": "tasks.tasks.send_daily_digests", "schedule": 24 * 60 * 60},
+    "subscription-sweep": {"task": "billing.tasks.sweep_subscriptions", "schedule": 60 * 60},
 }
+
+# --- M4: billing (sandbox only). "live" is refused until the owner approves it. ---
+BILLING_MODE = os.environ.get("BILLING_MODE", "disabled")  # disabled | sandbox
+BILLING_MOCK_PROVIDER = env_bool("BILLING_MOCK_PROVIDER", False)  # dev/test only
+BILLING_MOCK_WEBHOOK_SECRET = os.environ.get("BILLING_MOCK_WEBHOOK_SECRET", "")
+BILLING_WEBHOOK_TOLERANCE_SECONDS = 300
+BILLING_GRACE_DAYS = 3
+BILLING_TRIAL_DAYS = 7
+BILLING_PERIOD_DAYS = 30
+SSLCOMMERZ_STORE_ID = os.environ.get("SSLCOMMERZ_STORE_ID", "")
+SSLCOMMERZ_STORE_PASSWORD = os.environ.get("SSLCOMMERZ_STORE_PASSWORD", "")
+PADDLE_API_KEY = os.environ.get("PADDLE_API_KEY", "")
+PADDLE_WEBHOOK_SECRET = os.environ.get("PADDLE_WEBHOOK_SECRET", "")
+PADDLE_PRICE_IDS = {}  # plan code -> Paddle sandbox price id, set per environment
+if BILLING_MODE not in {"disabled", "sandbox"}:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(
+        "BILLING_MODE must be 'disabled' or 'sandbox'. Live billing needs the owner's approval."
+    )

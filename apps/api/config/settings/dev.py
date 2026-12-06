@@ -13,3 +13,6 @@ if not FIELD_ENCRYPTION_KEY:  # noqa: F405
     FIELD_ENCRYPTION_KEY = base64.urlsafe_b64encode(
         hashlib.sha256(SECRET_KEY.encode()).digest()
     ).decode()
+
+BILLING_MOCK_PROVIDER = env_bool("BILLING_MOCK_PROVIDER", True)  # noqa: F405
+BILLING_MOCK_WEBHOOK_SECRET = BILLING_MOCK_WEBHOOK_SECRET or "dev-only-mock-webhook-secret"  # noqa: F405

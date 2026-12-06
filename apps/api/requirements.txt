@@ -8,3 +8,4 @@ gunicorn>=22.0
 cryptography>=43
 langgraph>=0.2
 pgvector>=0.3
+requests>=2.32

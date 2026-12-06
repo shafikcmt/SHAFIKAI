@@ -17,6 +17,16 @@ class LimitExceeded(Exception):
 
 
 def _limits(workspace) -> dict[str, int]:
+    """DB plan entitlements (editable in admin); falls back to settings if the plan row is missing."""
+    from billing.models import Plan
+
+    plan = Plan.objects.filter(code=workspace.plan).first()
+    if plan is not None:
+        return {
+            "daily_tokens": plan.daily_tokens,
+            "monthly_tokens": plan.monthly_tokens,
+            "daily_messages": plan.daily_messages,
+        }
     return settings.PLAN_LIMITS[workspace.plan]
 
 

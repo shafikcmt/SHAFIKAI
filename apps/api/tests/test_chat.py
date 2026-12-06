@@ -2,7 +2,7 @@ import pytest
 from django.test import override_settings
 
 from conversations.models import Conversation, Message
-from tests.helpers import parse_sse
+from tests.helpers import parse_sse, set_free_limits
 from usage.models import UsageEvent, UsageReservation
 from workspaces.models import Plan, Workspace
 
@@ -56,13 +56,8 @@ def test_cancel_mid_stream_saves_partial_and_settles(api, ws, conv):
     assert UsageReservation.objects.get().status == "settled"  # hold released
 
 
-@override_settings(
-    PLAN_LIMITS={
-        **__import__("django.conf").conf.settings.PLAN_LIMITS,
-        "free": {"daily_tokens": 10_000, "monthly_tokens": 10_000, "daily_messages": 1},
-    }
-)
 def test_daily_message_limit_blocks_with_clear_message(api, ws, conv):
+    set_free_limits(daily_tokens=10_000, monthly_tokens=10_000, daily_messages=1)
     b"".join(send(api, ws, conv).streaming_content)
     r = send(api, ws, conv)
     assert r.status_code == 429
@@ -70,14 +65,8 @@ def test_daily_message_limit_blocks_with_clear_message(api, ws, conv):
     assert UsageEvent.objects.count() == 1  # blocked call made no model call
 
 
-@override_settings(
-    PLAN_LIMITS={
-        "free": {"daily_tokens": 100, "monthly_tokens": 10**6, "daily_messages": 99},
-        "starter": {},
-        "pro": {},
-    }
-)
 def test_token_budget_checked_before_call(api, ws, conv):
+    set_free_limits(daily_tokens=100, monthly_tokens=10**6, daily_messages=99)
     r = send(api, ws, conv)  # reservation (prompt + 512 max output) exceeds 100
     assert r.status_code == 429 and "token limit" in r.json()["detail"]
     assert Message.objects.filter(conversation_id=conv).count() == 0

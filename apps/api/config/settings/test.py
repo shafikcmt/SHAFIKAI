@@ -14,3 +14,11 @@ if os.environ.get("TEST_USE_SQLITE") == "1":
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 FIELD_ENCRYPTION_KEY = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="  # test only
+BILLING_MODE = "sandbox"
+BILLING_MOCK_PROVIDER = True
+BILLING_MOCK_WEBHOOK_SECRET = "test-mock-webhook-secret"
+SSLCOMMERZ_STORE_ID = "teststore"
+SSLCOMMERZ_STORE_PASSWORD = "teststore@ssl"
+PADDLE_WEBHOOK_SECRET = "test-paddle-secret"
+PADDLE_API_KEY = "test-paddle-key"
+PADDLE_PRICE_IDS = {"starter": "pri_starter", "pro": "pri_pro"}

@@ -28,3 +28,6 @@ SECURE_SSL_REDIRECT = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_HSTS_SECONDS = 31536000
 FIELD_ENCRYPTION_KEY = os.environ["FIELD_ENCRYPTION_KEY"]
+
+if env_bool("BILLING_MOCK_PROVIDER", False):
+    raise ImproperlyConfigured("BILLING_MOCK_PROVIDER must be false in production")
