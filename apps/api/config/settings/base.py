@@ -25,6 +25,8 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "accounts",
+    "workspaces",
+    "audit",
     "ai_gateway",
     "core",
 ]
@@ -87,9 +89,34 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "5/min",
+        "signup": "10/hour",
+        "password_reset": "5/hour",
+    },
 }
 
 # AI gateway: live calls are off unless explicitly enabled (never in M0/CI).
 AI_DEFAULT_PROVIDER = os.environ.get("AI_DEFAULT_PROVIDER", "mock")
 AI_ALLOW_LIVE_CALLS = env_bool("AI_ALLOW_LIVE_CALLS", False)
 FREELLMAPI_ENABLED = env_bool("FREELLMAPI_ENABLED", False)
+
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}
+}
+
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@localhost")
+
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "http://localhost:3000")
+
+_V = "django.contrib.auth.password_validation."
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": _V + "UserAttributeSimilarityValidator"},
+    {"NAME": _V + "MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
+    {"NAME": _V + "CommonPasswordValidator"},
+    {"NAME": _V + "NumericPasswordValidator"},
+]

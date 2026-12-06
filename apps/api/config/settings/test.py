@@ -11,3 +11,5 @@ AI_DEFAULT_PROVIDER = "mock"
 AI_ALLOW_LIVE_CALLS = False
 if os.environ.get("TEST_USE_SQLITE") == "1":
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}  # noqa: F405
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
