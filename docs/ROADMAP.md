@@ -68,5 +68,13 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] Allowlisted local actions (open app, media control) each behind user permission (**allowlist + approval gating tested server-side and in the Rust core; the native dialog and `SendInput`/process launch are untested**)
 - [x] Device activation + revoke; plan device limit (**tested; limits 1/2/5 are provisional**)
 
+## M9 — Public-beta hardening (private-beta release candidate)
+- [x] Security review of the branch; critical/high findings fixed (`docs/security/M9-SECURITY-REVIEW.md`; **self-review, no independent pentest**)
+- [x] Test evidence for API, web, Rust core (`docs/release/PUBLIC_BETA_READINESS.md`); **Windows desktop tests NOT run (no Windows)**
+- [x] Browser handoff exercised end to end with the real Rust loopback listener on Linux; **never on Windows**
+- [x] Load tests 10/25/50/100 users (`docs/perf/LOAD_TEST_M9.md`; mock provider, single node)
+- [x] PostgreSQL backup/restore drill (`docs/ops/BACKUP_RESTORE.md`; no file storage exists; no PITR/scale test)
+- [ ] Public beta: **NO-GO** — see the readiness report for failed gates
+
 ## Later
 Developer Agent (GitHub read-only first), Business Agent (mock adapters first), WhatsApp Business, organizations/teams, enterprise, public beta hardening (load + security testing, backup restore drill).

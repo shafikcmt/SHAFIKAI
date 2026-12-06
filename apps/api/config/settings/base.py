@@ -49,6 +49,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "core.middleware.CorsMiddleware",
+    "core.middleware.AdminLoginThrottleMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -216,7 +217,9 @@ DESKTOP_ORIGINS = env_list(
 )
 DESKTOP_AUTH_CODE_TTL_SECONDS = 120
 DESKTOP_DEVICE_ONLINE_SECONDS = 300
+DESKTOP_TOKEN_IDLE_DAYS = 60  # unused device tokens stop working (sliding expiry)
 
 # --- M9: per-account login lockout ---
 LOGIN_MAX_FAILURES = int(os.environ.get("LOGIN_MAX_FAILURES", "10"))
 LOGIN_FAILURE_WINDOW_SECONDS = 15 * 60
+ADMIN_LOGIN_PER_MINUTE = int(os.environ.get("ADMIN_LOGIN_PER_MINUTE", "10"))

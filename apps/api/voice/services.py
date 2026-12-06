@@ -55,18 +55,35 @@ def tts_seconds(text: str) -> int:
 
 
 @transaction.atomic
-def check_and_reserve(workspace, seconds: int, key_source: str) -> None:
-    """Budget check BEFORE the provider call. BYOK is not limited by the plan."""
+def check_and_reserve(workspace, seconds: int, key_source: str, user=None) -> VoiceEvent | None:
+    """Budget check BEFORE the provider call, and a durable HOLD (a "held" event that already
+    counts as used) so parallel requests cannot all pass the check. BYOK is not plan-limited."""
     if key_source == KeySource.BYOK:
-        return
+        return None
     type(workspace).objects.select_for_update().get(pk=workspace.pk)
     if used_seconds(workspace) + seconds > limit_seconds(workspace):
         raise VoiceLimitExceeded(
             "Monthly voice minutes used up. Upgrade your plan or add your own key."
         )
+    return VoiceEvent.objects.create(
+        workspace=workspace,
+        user=user,
+        kind="hold",
+        provider="",
+        language="en",
+        seconds=seconds,
+        key_source=key_source,
+        status="held",
+    )
 
 
-def record(workspace, user, kind, provider, language, seconds, key_source, status="ok"):
+def record(workspace, user, kind, provider, language, seconds, key_source, status="ok", hold=None):
+    """Final usage event. If a hold was taken it is converted in place (no double counting)."""
+    if hold is not None:
+        hold.kind, hold.provider, hold.language = kind, provider, language
+        hold.seconds, hold.status = seconds, status
+        hold.save()
+        return hold
     return VoiceEvent.objects.create(
         workspace=workspace,
         user=user,

@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.utils import timezone
 from rest_framework.authentication import BaseAuthentication, get_authorization_header
 from rest_framework.exceptions import AuthenticationFailed
@@ -31,6 +32,9 @@ class DeviceTokenAuthentication(BaseAuthentication):
         )
         if device is None or not device.user.is_active:
             raise AuthenticationFailed("Invalid or revoked device token.")
+        idle = timezone.now() - (device.last_seen_at or device.created_at)
+        if idle > timedelta(days=settings.DESKTOP_TOKEN_IDLE_DAYS):
+            raise AuthenticationFailed("Device token expired from inactivity. Sign in again.")
         member = Membership.objects.filter(workspace=device.workspace, user=device.user).first()
         if member is None or member.role not in WRITE_ROLES:
             raise AuthenticationFailed("Device is no longer authorized for this workspace.")

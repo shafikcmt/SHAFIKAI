@@ -30,12 +30,14 @@ def _limits(workspace) -> dict[str, int]:
     return settings.PLAN_LIMITS[workspace.plan]
 
 
-def _held(workspace) -> int:
+def _held(workspace) -> tuple[int, int]:
+    """(tokens, messages) reserved by in-flight calls. In-flight calls count against BOTH limits,
+    otherwise N parallel requests could all pass the message check before any is settled."""
     cutoff = timezone.now() - STALE_RESERVATION
     agg = UsageReservation.objects.filter(
         workspace=workspace, status=ReservationStatus.HELD, created_at__gte=cutoff
-    ).aggregate(t=Sum("tokens"))
-    return agg["t"] or 0
+    ).aggregate(t=Sum("tokens"), n=Count("id"))
+    return agg["t"] or 0, agg["n"]
 
 
 def _spent(workspace, since) -> tuple[int, int]:
@@ -69,8 +71,8 @@ def reserve(workspace, estimated_tokens: int, key_source: str) -> UsageReservati
     # Serialize concurrent reservations per workspace.
     type(workspace).objects.select_for_update().get(pk=workspace.pk)
     s = usage_summary(workspace)
-    held = _held(workspace)
-    if s["daily_messages"]["used"] + 1 > s["daily_messages"]["limit"]:
+    held, held_messages = _held(workspace)
+    if s["daily_messages"]["used"] + held_messages + 1 > s["daily_messages"]["limit"]:
         raise LimitExceeded("Daily message limit reached. It resets at midnight UTC.")
     if s["daily_tokens"]["used"] + held + estimated_tokens > s["daily_tokens"]["limit"]:
         raise LimitExceeded("Daily token limit reached. Try again tomorrow or upgrade your plan.")

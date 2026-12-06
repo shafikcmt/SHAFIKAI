@@ -38,3 +38,28 @@ class CorsMiddleware:
         response["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
         response["Vary"] = "Origin"
         return response
+
+
+class AdminLoginThrottleMiddleware:
+    """The Django admin login is outside DRF, so DRF throttles do not cover it. Limit POSTs to it
+    per client IP (credential-stuffing the most privileged login). Fails open only if the cache is down."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.method == "POST" and request.path.startswith("/admin/login"):
+            from django.core.cache import cache
+            from django.http import HttpResponse
+
+            from .ip import client_ip
+
+            key = f"admin-login:{client_ip(request)}"
+            cache.add(key, 0, 60)
+            try:
+                n = cache.incr(key)
+            except ValueError:
+                n = 1
+            if n > settings.ADMIN_LOGIN_PER_MINUTE:
+                return HttpResponse("Too many attempts. Try again later.", status=429)
+        return self.get_response(request)

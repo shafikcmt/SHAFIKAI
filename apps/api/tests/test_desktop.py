@@ -366,3 +366,12 @@ def test_desktop_cors_is_scoped(settings):
     assert "Access-Control-Allow-Origin" not in r.headers
     r = c.options("/api/desktop/me/", HTTP_ORIGIN="https://evil.example")
     assert "Access-Control-Allow-Origin" not in r.headers
+
+
+def test_idle_device_token_expires_but_active_use_keeps_it_alive(web, ws):
+    client, _ = activate(web, ws)
+    assert client.get("/api/desktop/me/").status_code == 200
+    Device.objects.update(last_seen_at=timezone.now() - timedelta(days=30))
+    assert client.get("/api/desktop/me/").status_code == 200  # within the idle window
+    Device.objects.update(last_seen_at=timezone.now() - timedelta(days=61))
+    assert client.get("/api/desktop/me/").status_code == 401

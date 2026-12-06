@@ -44,7 +44,7 @@ class TranscribeView(APIView):
         except VoiceRoutingError as exc:
             return Response({"detail": str(exc)}, status=403)
         try:
-            services.check_and_reserve(workspace, seconds, route.key_source)
+            hold = services.check_and_reserve(workspace, seconds, route.key_source, request.user)
         except services.VoiceLimitExceeded as exc:
             return Response({"detail": str(exc), "code": "limit_exceeded"}, status=429)
         try:
@@ -59,10 +59,18 @@ class TranscribeView(APIView):
                 0,
                 route.key_source,
                 "error",
+                hold=hold,
             )
             return Response({"detail": "Transcription failed. Please try again."}, status=502)
         services.record(
-            workspace, request.user, "stt", result.provider, language, seconds, route.key_source
+            workspace,
+            request.user,
+            "stt",
+            result.provider,
+            language,
+            seconds,
+            route.key_source,
+            hold=hold,
         )
         return Response({"text": result.text, "language": language, "seconds": seconds})
 
@@ -81,7 +89,7 @@ class SpeakView(APIView):
         except VoiceRoutingError as exc:
             return Response({"detail": str(exc)}, status=403)
         try:
-            services.check_and_reserve(workspace, seconds, route.key_source)
+            hold = services.check_and_reserve(workspace, seconds, route.key_source, request.user)
         except services.VoiceLimitExceeded as exc:
             return Response({"detail": str(exc), "code": "limit_exceeded"}, status=429)
         try:
@@ -96,10 +104,18 @@ class SpeakView(APIView):
                 0,
                 route.key_source,
                 "error",
+                hold=hold,
             )
             return Response({"detail": "Speech generation failed. Please try again."}, status=502)
         services.record(
-            workspace, request.user, "tts", speech.provider, language, seconds, route.key_source
+            workspace,
+            request.user,
+            "tts",
+            speech.provider,
+            language,
+            seconds,
+            route.key_source,
+            hold=hold,
         )
         return HttpResponse(speech.audio, content_type=speech.content_type)
 

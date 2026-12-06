@@ -147,3 +147,41 @@ def test_webhook_with_non_uuid_workspace_is_ignored_not_500():
         raw={},
     )
     assert handle_event(ev, "mock") == "ignored"
+
+
+def test_in_flight_messages_count_against_the_daily_message_limit(alice):
+    from tests.helpers import set_free_limits
+    from usage.models import KeySource
+    from usage.services import LimitExceeded, reserve
+
+    ws = Workspace.objects.for_user(alice).get()
+    set_free_limits(daily_messages=3, daily_tokens=10**9, monthly_tokens=10**9)
+    for _ in range(3):  # three requests in flight (reserved, not yet settled)
+        reserve(ws, 10, KeySource.PLATFORM)
+    with pytest.raises(LimitExceeded):
+        reserve(ws, 10, KeySource.PLATFORM)
+
+
+def test_in_flight_voice_seconds_count_against_the_monthly_limit(alice):
+    from tests.helpers import set_free_limits
+    from usage.models import KeySource
+    from voice import services
+
+    ws = Workspace.objects.for_user(alice).get()
+    set_free_limits(voice_minutes_monthly=1)  # 60 s
+    hold = services.check_and_reserve(ws, 40, KeySource.PLATFORM, alice)
+    with pytest.raises(services.VoiceLimitExceeded):
+        services.check_and_reserve(ws, 40, KeySource.PLATFORM, alice)
+    # converting the hold must not double count
+    services.record(ws, alice, "stt", "mock", "en", 40, KeySource.PLATFORM, hold=hold)
+    assert services.used_seconds(ws) == 40
+    services.check_and_reserve(ws, 20, KeySource.PLATFORM, alice)
+
+
+def test_admin_login_is_rate_limited(client, settings):
+    settings.ADMIN_LOGIN_PER_MINUTE = 3
+    codes = [
+        client.post("/admin/login/", {"username": "root", "password": "nope"}).status_code
+        for _ in range(6)
+    ]
+    assert codes[:3] != [429] * 3 and codes[3:] == [429] * 3

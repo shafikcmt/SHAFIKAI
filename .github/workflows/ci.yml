@@ -32,6 +32,26 @@ jobs:
         env: {DJANGO_SETTINGS_MODULE: config.settings.dev}
       - run: pytest
 
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pip-audit bandit
+      - name: Python dependency audit
+        run: pip-audit -r apps/api/requirements.txt
+      - name: Static analysis (bandit; fails on medium+ severity)
+        run: bandit -q -r apps/api -x apps/api/tests -ll
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Web dependency audit (production deps)
+        working-directory: apps/web
+        run: npm audit --omit=dev --audit-level=high
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust dependency audit
+        run: cargo install cargo-audit --locked && cargo audit --file apps/desktop/core/Cargo.lock && cargo audit --file apps/desktop/src-tauri/Cargo.lock
+
   desktop-core:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: apps/desktop/core}}

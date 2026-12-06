@@ -1,0 +1,8 @@
+== source: shafik_load
+tables: 38, rows: 15693
+dump: 948K in 0.18s
+NOTICE:  database "shafik_restore_drill" does not exist, skipping
+restore: 0.34s
+ROW COUNTS: IDENTICAL for all tables
+pgvector: 0.6.0
+dump kept at /tmp/claude-0/s/364687976463/scratchpad/drill/shafik_load.dump
