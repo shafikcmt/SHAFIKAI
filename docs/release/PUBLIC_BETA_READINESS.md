@@ -32,7 +32,7 @@ Every "PASS" below was **executed in this session** unless it says otherwise; ev
 | G20 | Monitoring/alerting/error tracking, automated backups | **FAIL — not implemented** | R11, backup automation |
 | G21 | Signed Windows installer (Authenticode) | **FAIL — not done** | Plan only (`docs/DESKTOP_PACKAGING.md`) |
 
-**Result: 12 PASS (G1–G4, G7–G13 and the mock/sandbox half of G14) / 8 FAIL (G5, G15–G21) / 1 split (G6).** Public beta requires G5, G6, G14 (real), G15–G20 to pass.
+**Result (21 gates): 11 PASS (G1–G4, G7–G13) / 8 FAIL (G5, G15–G21) / 2 split (G6: Linux PASS, Windows FAIL; G14: sandbox PASS, real providers FAIL).** Public beta requires G5, G6, G14 (real), G15–G21 to pass.
 
 ## Test evidence (executed 2026-12-06, this container)
 ```
