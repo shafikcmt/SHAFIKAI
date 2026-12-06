@@ -3,4 +3,5 @@
 
 pub mod actions;
 pub mod callback;
+pub mod loopback;
 pub mod pkce;

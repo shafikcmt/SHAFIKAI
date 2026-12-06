@@ -3,10 +3,9 @@ mod local;
 
 use reqwest::Method;
 use serde_json::{json, Value};
-use shafik_desktop_core::{actions::DeviceAction, callback, pkce};
-use std::io::{Read, Write};
+use shafik_desktop_core::{actions::DeviceAction, loopback, pkce};
 use std::net::TcpListener;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut, ShortcutState};
@@ -42,47 +41,6 @@ async fn status() -> Result<Value, String> {
     }
 }
 
-/// Wait for the browser's single redirect on 127.0.0.1 and return the one-time code.
-fn wait_for_callback(listener: TcpListener, state: String) -> Result<String, String> {
-    listener.set_nonblocking(true).map_err(|e| e.to_string())?;
-    let deadline = Instant::now() + LOGIN_TIMEOUT;
-    let mut attempts = 0;
-    while Instant::now() < deadline && attempts < 10 {
-        let (mut stream, _) = match listener.accept() {
-            Ok(s) => s,
-            Err(_) => {
-                std::thread::sleep(Duration::from_millis(100));
-                continue;
-            }
-        };
-        attempts += 1;
-        let _ = stream.set_nonblocking(false);
-        let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-        let mut buf = [0u8; 4096];
-        let n = stream.read(&mut buf).unwrap_or(0);
-        let head = String::from_utf8_lossy(&buf[..n]);
-        let line = head.lines().next().unwrap_or("");
-        let result = callback::parse_request_line(line, &state);
-        let (status, text) = match &result {
-            Ok(_) => ("200 OK", "Signed in. You can close this tab and return to the app."),
-            Err(callback::CallbackError::Denied) => ("200 OK", "Sign-in was cancelled. You can close this tab."),
-            Err(_) => ("400 Bad Request", "Invalid sign-in response."),
-        };
-        let body = format!("<!doctype html><meta charset=utf-8><title>Sign-in</title><p>{text}</p>");
-        let _ = write!(
-            stream,
-            "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{body}",
-            body.len()
-        );
-        match result {
-            Ok(cb) => return Ok(cb.code),
-            Err(callback::CallbackError::Denied) => return Err("Sign-in was cancelled.".into()),
-            Err(_) => continue, // stray request (favicon, scanner): keep waiting
-        }
-    }
-    Err("Sign-in timed out.".into())
-}
-
 #[tauri::command]
 async fn login(app: AppHandle) -> Result<Value, String> {
     let pkce = pkce::generate();
@@ -92,7 +50,7 @@ async fn login(app: AppHandle) -> Result<Value, String> {
     let url = pkce::authorize_url(&api::web_base(), port, &pkce.challenge, &state)?;
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())?;
     let st = state.clone();
-    let code = tokio::task::spawn_blocking(move || wait_for_callback(listener, st))
+    let code = tokio::task::spawn_blocking(move || loopback::wait_for_code(listener, &st, LOGIN_TIMEOUT))
         .await
         .map_err(|e| e.to_string())??;
     let host = std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Windows PC".into());
