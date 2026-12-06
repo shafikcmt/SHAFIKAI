@@ -1,0 +1,64 @@
+# Only api and web are published, and only on 127.0.0.1. db and redis stay on the internal network.
+name: shafik-ai
+
+x-api-env: &api-env
+  DJANGO_SETTINGS_MODULE: config.settings.dev
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+  DATABASE_URL: postgres://${POSTGRES_USER:-shafik_ai}:${POSTGRES_PASSWORD:-change-me-dev-only}@db:5432/${POSTGRES_DB:-shafik_ai}
+  REDIS_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: redis://redis:6379/1
+  WEB_ORIGIN: http://localhost:3000
+  APP_BRAND_NAME: ${APP_BRAND_NAME:-Shafik AI}
+  AI_DEFAULT_PROVIDER: mock
+  AI_ALLOW_LIVE_CALLS: "false"
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-shafik_ai}
+      POSTGRES_USER: ${POSTGRES_USER:-shafik_ai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-dev-only}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shafik_ai}"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ../apps/api
+    environment: *api-env
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  worker:
+    build: ../apps/api
+    environment: *api-env
+    command: celery -A config worker -l info
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  web:
+    build:
+      context: ../apps/web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      APP_BRAND_NAME: ${APP_BRAND_NAME:-Shafik AI}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
