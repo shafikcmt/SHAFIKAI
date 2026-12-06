@@ -15,7 +15,7 @@ from usage.services import LimitExceeded
 from workspaces.access import get_workspace
 
 from .models import AgentRun, Approval, Language
-from .services import decide, get_persona, run_agent
+from .services import DeviceApprovalRequired, decide, get_persona, run_agent
 
 
 class PersonaSerializer(serializers.Serializer):
@@ -208,8 +208,19 @@ class ApprovalDecisionView(APIView):
     def post(self, request, ws, aid):
         workspace = get_workspace(request, ws, write=True)
         approval = get_object_or_404(Approval.objects.filter(workspace=workspace), pk=aid)
-        with transaction.atomic():
-            approval = decide(approval, approve=self.approve, user=request.user, request=request)
+        try:
+            with transaction.atomic():
+                approval = decide(
+                    approval, approve=self.approve, user=request.user, request=request
+                )
+        except DeviceApprovalRequired:
+            return Response(
+                {
+                    "detail": "Device actions are approved on your PC (desktop app).",
+                    "code": "device_approval_required",
+                },
+                status=409,
+            )
         return Response(_approval_data(approval))
 
 

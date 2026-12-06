@@ -102,12 +102,18 @@ def run_agent(
     return run
 
 
+class DeviceApprovalRequired(Exception):
+    """Device actions must be approved on a registered PC, not in the web app or a chat."""
+
+
 @transaction.atomic
 def decide(approval: Approval, *, approve: bool, user, request=None) -> Approval:
     locked = Approval.objects.select_for_update().get(pk=approval.pk)
     if locked.status != ApprovalStatus.PENDING:
         return locked  # idempotent: a decision is final
     run = locked.run
+    if approve and locked.risk == "device":
+        raise DeviceApprovalRequired
     if approve:
         try:
             locked.result = TOOLS[locked.tool].handler(locked.workspace, user, locked.args)
@@ -133,3 +139,65 @@ def decide(approval: Approval, *, approve: bool, user, request=None) -> Approval
         decision=locked.status,
     )
     return locked
+
+
+@transaction.atomic
+def device_decide(approval: Approval, *, approve: bool, device, request=None) -> Approval:
+    """Approve/reject a device action FROM the registered PC. Approving does not execute anything
+    on the server: it only releases the action to that PC, which reports the outcome."""
+    locked = Approval.objects.select_for_update().get(pk=approval.pk)
+    if locked.status != ApprovalStatus.PENDING:
+        return locked
+    locked.decided_by, locked.decided_at = device.user, timezone.now()
+    if approve:
+        locked.status = ApprovalStatus.APPROVED
+        locked.save()
+    else:
+        locked.status = ApprovalStatus.REJECTED
+        locked.save()
+        _finish(locked, f"Cancelled: {locked.tool} was not run.")
+    record(
+        "agent.approval_decided",
+        request=request,
+        actor=device.user,
+        workspace=locked.workspace,
+        tool=locked.tool,
+        decision=locked.status,
+        device=str(device.pk),
+    )
+    return locked
+
+
+@transaction.atomic
+def device_report(approval: Approval, *, ok: bool, device, request=None) -> Approval:
+    """The PC reports whether it ran an approved action."""
+    locked = Approval.objects.select_for_update().get(pk=approval.pk)
+    if locked.status != ApprovalStatus.APPROVED:
+        return locked
+    locked.status = ApprovalStatus.EXECUTED if ok else ApprovalStatus.FAILED
+    locked.result = {"ok": ok, "device": str(device.pk)}
+    locked.save()
+    a = locked.args
+    _finish(
+        locked,
+        f"Done on your PC: {a.get('action')} {a.get('target')}"
+        if ok
+        else f"Your PC could not complete {a.get('action')} {a.get('target')}.",
+    )
+    record(
+        "device.action_reported",
+        request=request,
+        actor=device.user,
+        workspace=locked.workspace,
+        tool=locked.tool,
+        ok=ok,
+        device=str(device.pk),
+    )
+    return locked
+
+
+def _finish(approval: Approval, message: str) -> None:
+    run = approval.run
+    run.status = RunStatus.COMPLETED
+    run.save(update_fields=["status", "updated_at"])
+    Message.objects.create(conversation=run.conversation, role="assistant", content=message)

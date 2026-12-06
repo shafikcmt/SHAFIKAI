@@ -51,6 +51,15 @@ def build_graph(planner: Planner, workspace, user):
 
     def request_approval(state: State) -> State:
         # Deliberately does NOT execute the tool: a human must approve it first.
+        tool = TOOLS[state["action"]["tool"]]
+        if tool.validate is not None:
+            try:  # reject malformed/forbidden requests BEFORE asking a human to approve them
+                state["action"]["args"] = tool.validate(state["action"]["args"])
+            except ValueError:
+                return {
+                    "outcome": "completed",
+                    "final": "I can't do that: it isn't an allowed action.",
+                }
         return {
             "outcome": "waiting_approval",
             "pending": state["action"],

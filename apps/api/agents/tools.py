@@ -12,6 +12,8 @@ from memory import services as memory
 from memory.models import MemoryStatus
 from tasks.models import Note, Reminder
 
+from . import device_actions
+
 READ = "read"
 PROPOSE = "propose"  # stages data for the user to accept; nothing durable is written
 WRITE = "write"
@@ -28,6 +30,7 @@ class Tool:
     risk: str
     description: str
     handler: Callable[..., dict]
+    validate: Callable[[dict], dict] | None = None
 
     @property
     def needs_approval(self) -> bool:
@@ -71,6 +74,11 @@ def _reminder_create(workspace, user, args):
     return {"reminder_id": str(r.id)}
 
 
+def _device_action(workspace, user, args):
+    # Device actions run on the user's PC only, after a local approval. Never on the server.
+    raise RuntimeError("device actions are executed by the desktop client")
+
+
 TOOLS: dict[str, Tool] = {
     t.name: t
     for t in [
@@ -81,6 +89,13 @@ TOOLS: dict[str, Tool] = {
             "memory_propose", PROPOSE, "Suggest a memory; the user must accept it.", _memory_propose
         ),
         Tool("note_create", WRITE, "Create a note (needs approval).", _note_create),
+        Tool(
+            "device_action",
+            DEVICE,
+            "Open an allowlisted app or send a media key on the user's PC (approved on the PC).",
+            _device_action,
+            validate=device_actions.validate,
+        ),
         Tool("reminder_create", WRITE, "Create a reminder (needs approval).", _reminder_create),
     ]
 }

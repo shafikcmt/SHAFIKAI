@@ -18,6 +18,7 @@ class Plan(models.Model):
     daily_messages = models.PositiveIntegerField()
     monthly_credits = models.PositiveIntegerField(default=0)
     voice_minutes_monthly = models.PositiveIntegerField(default=0)
+    device_limit = models.PositiveSmallIntegerField(default=1)
     is_active = models.BooleanField(default=True)
 
     class Meta:

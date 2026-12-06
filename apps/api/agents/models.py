@@ -61,6 +61,7 @@ class AgentRun(models.Model):
 
 class ApprovalStatus(models.TextChoices):
     PENDING = "pending"
+    APPROVED = "approved"  # device actions: approved on a PC, waiting for it to run
     EXECUTED = "executed"
     REJECTED = "rejected"
     FAILED = "failed"

@@ -47,9 +47,17 @@ class MockPlanner:
         (re.compile(r"^\s*note: (.+)$", re.I | re.S), "note_create", "body"),
         (re.compile(r"^\s*recall (.+)$", re.I | re.S), "memory_search", "query"),
     ]
+    DEVICE_RULES = [
+        (re.compile(r"^\s*open (notepad|calculator)\s*$", re.I), "open_app"),
+        (re.compile(r"^\s*media (\w+)\s*$", re.I), "media"),
+    ]
 
     def next_action(self, ctx: Context) -> Action:
         if not ctx.observations:
+            for rx, kind in self.DEVICE_RULES:
+                if m := rx.match(ctx.prompt):
+                    args = {"action": kind, "target": m.group(1).lower()}
+                    return Action("tool", "device_action", args, tokens=_words(ctx.prompt))
             for rx, tool, arg in self.RULES:
                 if m := rx.match(ctx.prompt):
                     args = {arg: m.group(1).strip()}

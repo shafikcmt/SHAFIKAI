@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "billing",
     "voice",
     "channels",
+    "licenses",
     "ai_gateway",
     "core",
 ]
@@ -101,6 +102,7 @@ REST_FRAMEWORK = {
         "login": os.environ.get("THROTTLE_LOGIN", "5/min"),
         "signup": os.environ.get("THROTTLE_SIGNUP", "10/hour"),
         "password_reset": os.environ.get("THROTTLE_PASSWORD_RESET", "5/hour"),
+        "desktop_token": os.environ.get("THROTTLE_DESKTOP_TOKEN", "20/min"),
     },
 }
 
@@ -197,3 +199,10 @@ EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "465"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")  # Resend SMTP user is "resend"
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")  # Resend API key
 EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", True)
+
+# --- M7: desktop (Tauri) ---
+DESKTOP_ORIGINS = env_list(
+    "DESKTOP_ORIGINS", "tauri://localhost,http://tauri.localhost,https://tauri.localhost"
+)
+DESKTOP_AUTH_CODE_TTL_SECONDS = 120
+DESKTOP_DEVICE_ONLINE_SECONDS = 300
