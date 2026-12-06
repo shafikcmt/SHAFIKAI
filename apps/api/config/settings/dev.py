@@ -4,3 +4,12 @@ from .base import env_bool, env_list
 DEBUG = env_bool("DJANGO_DEBUG", True)
 SECRET_KEY = "dev-only-insecure-key-do-not-use-in-production"  # noqa: S105
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+if not FIELD_ENCRYPTION_KEY:  # noqa: F405
+    import base64
+    import hashlib
+
+    # Dev-only derived key so BYOK works without setup. Prod requires a real key.
+    FIELD_ENCRYPTION_KEY = base64.urlsafe_b64encode(
+        hashlib.sha256(SECRET_KEY.encode()).digest()
+    ).decode()

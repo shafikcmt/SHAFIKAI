@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -20,7 +21,19 @@ class CompletionResult:
     output_tokens: int
 
 
+@dataclass(frozen=True)
+class StreamChunk:
+    """Either a text delta, or (final=True) the usage totals."""
+
+    text: str = ""
+    final: bool = False
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
 class Provider(Protocol):
     name: str
 
     def complete(self, request: CompletionRequest) -> CompletionResult: ...
+
+    def stream(self, request: CompletionRequest) -> Iterator[StreamChunk]: ...

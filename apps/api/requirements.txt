@@ -5,3 +5,4 @@ redis>=5.0
 psycopg[binary]>=3.2
 dj-database-url>=2.2
 gunicorn>=22.0
+cryptography>=43

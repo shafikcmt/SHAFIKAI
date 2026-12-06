@@ -27,6 +27,8 @@ INSTALLED_APPS = [
     "accounts",
     "workspaces",
     "audit",
+    "usage",
+    "conversations",
     "ai_gateway",
     "core",
 ]
@@ -120,3 +122,13 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": _V + "CommonPasswordValidator"},
     {"NAME": _V + "NumericPasswordValidator"},
 ]
+
+# --- M2: plan limits and default models (replaced by DB-driven plans in M4) ---
+PLAN_LIMITS = {
+    "free": {"daily_tokens": 20_000, "monthly_tokens": 300_000, "daily_messages": 30},
+    "starter": {"daily_tokens": 100_000, "monthly_tokens": 2_000_000, "daily_messages": 200},
+    "pro": {"daily_tokens": 400_000, "monthly_tokens": 8_000_000, "daily_messages": 1000},
+}
+PLAN_DEFAULT_MODELS = {"free": "mock-1", "starter": "mock-1", "pro": "mock-1"}
+AI_MAX_OUTPUT_TOKENS = 512
+FIELD_ENCRYPTION_KEY = os.environ.get("FIELD_ENCRYPTION_KEY", "")

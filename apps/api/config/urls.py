@@ -6,6 +6,8 @@ urlpatterns = [
     path("api/", include("core.urls")),
     path("api/auth/", include("accounts.urls")),
     path("api/workspaces/", include("workspaces.urls")),
+    path("api/workspaces/<uuid:ws>/", include("ai_gateway.urls")),
+    path("api/workspaces/<uuid:ws>/conversations/", include("conversations.urls")),
 ]
 
 # Dev-only endpoints are always routed but each view 404s unless DEBUG is on.

@@ -1,6 +1,7 @@
 import hashlib
+from collections.abc import Iterator
 
-from ai_gateway.base import CompletionRequest, CompletionResult
+from ai_gateway.base import CompletionRequest, CompletionResult, StreamChunk
 
 
 class MockProvider:
@@ -17,4 +18,13 @@ class MockProvider:
             text=text,
             input_tokens=len(request.prompt.split()),
             output_tokens=len(text.split()),
+        )
+
+    def stream(self, request: CompletionRequest) -> Iterator[StreamChunk]:
+        result = self.complete(request)
+        words = result.text.split(" ")
+        for i, word in enumerate(words):
+            yield StreamChunk(text=word + (" " if i < len(words) - 1 else ""))
+        yield StreamChunk(
+            final=True, input_tokens=result.input_tokens, output_tokens=result.output_tokens
         )

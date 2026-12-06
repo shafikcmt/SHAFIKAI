@@ -11,6 +11,12 @@ class Role(models.TextChoices):
     VIEWER = "viewer"
 
 
+class Plan(models.TextChoices):
+    FREE = "free"
+    STARTER = "starter"
+    PRO = "pro"
+
+
 class WorkspaceQuerySet(models.QuerySet):
     def for_user(self, user):
         """Tenant scoping: only workspaces the user belongs to."""
@@ -21,6 +27,7 @@ class Workspace(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=120)
     is_personal = models.BooleanField(default=False)
+    plan = models.CharField(max_length=16, choices=Plan.choices, default=Plan.FREE)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
