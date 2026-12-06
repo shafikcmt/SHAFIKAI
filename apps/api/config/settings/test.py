@@ -1,0 +1,13 @@
+import os
+
+from .base import *  # noqa: F403
+
+DEBUG = True
+SECRET_KEY = "test-only-key"  # noqa: S105
+ALLOWED_HOSTS = ["testserver", "localhost"]
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+CELERY_TASK_ALWAYS_EAGER = True
+AI_DEFAULT_PROVIDER = "mock"
+AI_ALLOW_LIVE_CALLS = False
+if os.environ.get("TEST_USE_SQLITE") == "1":
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}  # noqa: F405
