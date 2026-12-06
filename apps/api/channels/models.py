@@ -71,8 +71,9 @@ class EmailLog(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
     )
-    status = models.CharField(max_length=16, default="sent")  # sent | failed
+    status = models.CharField(max_length=16, default="sent")  # sending | sent | failed
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self) -> str:
         return f"{self.kind} ({self.status})"

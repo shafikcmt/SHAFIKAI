@@ -1,16 +1,19 @@
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
 
 from celery import shared_task
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
+from django.utils import timezone
 
 from . import emails
 from .models import EmailLog
 
 log = logging.getLogger(__name__)
+SENDING_TIMEOUT = timedelta(minutes=10)
 
 
 def _send_once(key: str, kind: str, user, subject: str, body: str) -> bool:
@@ -22,8 +25,10 @@ def _send_once(key: str, kind: str, user, subject: str, body: str) -> bool:
             idempotency_key=key, defaults={"kind": kind, "user": user, "status": "sending"}
         )
         if not created:
-            if row.status != "failed":
+            stale = row.status == "sending" and row.updated_at < timezone.now() - SENDING_TIMEOUT
+            if row.status != "failed" and not stale:
                 return False  # already sent, or another worker is sending it
+            # failed, or a worker died mid-send (stuck "sending"): retry
             row.status = "sending"
             row.save(update_fields=["status"])
     try:
