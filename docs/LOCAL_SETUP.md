@@ -84,6 +84,19 @@ HttpOnly on the web origin and no CORS is needed. Unsafe requests send the `csrf
 - Offline testing with the mock model: put `[tool:NAME {"arg": "value"}]` in a chat message to
   make it call a tool, e.g. `[tool:save_note {"title": "Test"}]`.
 
+## Free services (default setup)
+Everything runs free by default; each piece is a setting, so it can be upgraded later.
+- **AI model:** the Free plan's default model is `gemini-flash-free` (Gemini free tier, price 0).
+  It is used only when `AI_ALLOW_LIVE_CALLS=true` and `GEMINI_API_KEY` is set (free key from
+  Google AI Studio). Otherwise chats use the offline mock model, which also costs nothing.
+  On the free tier Google may use prompts to improve its products, so keep customer mail off it.
+- **Web search:** set `WEB_SEARCH_BACKEND`:
+  - `tavily` with a free-plan `TAVILY_API_KEY`, or
+  - `searxng` with `SEARXNG_URL` pointing at a self-hosted SearXNG (no key; enable the JSON
+    format in its `settings.yml`), or
+  - `none` (default): the tool answers "not set up".
+  `WEB_SEARCH_DAILY_LIMIT` (default 30) caps searches per workspace per day to stay inside free quotas.
+
 ## Useful endpoints (DEBUG only)
 
 `POST /api/dev/mock-completion/` with `{"prompt": "..."}` returns a deterministic MockProvider completion.

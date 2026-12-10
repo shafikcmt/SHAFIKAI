@@ -62,7 +62,7 @@ def test_read_tool_runs_without_approval(client, ws, settings) -> None:
     events = ask(client, ws, '[tool:web_search {"query": "cotton price"}]')
     tool = next(d for name, d in events if name == "tool")
     assert tool["status"] == "done" and tool["risk"] == "read"
-    assert "Mock search results" in tool["result"]
+    assert "Result 1 for cotton price" in tool["result"]
     assert events[-1][0] == "done"
     assert "Done." in events[-1][1]["message"]["content"]
     assert events[-1][1]["message"]["tool_log"][0]["tool"] == "web_search"

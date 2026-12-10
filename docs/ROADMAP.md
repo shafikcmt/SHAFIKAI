@@ -36,7 +36,7 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] LangGraph runtime with Personal Agent; step and cost caps per run
 - [x] Persona settings (name, personality, language Bangla/English)
 - [x] Memory: agent proposes saves, user can view/edit/export/delete; pgvector retrieval scoped to workspace
-- [x] Tools: web search (read; provider backend still to choose, shows "not set up" until then), reminders (write, approval), notes
+- [x] Tools: web search (read; free backends Tavily or self-hosted SearXNG behind one adapter, daily cap per workspace), reminders (write, approval), notes
 - [x] Approval UI for non-read tools
 - [x] Daily digest job (Celery beat) with on/off toggle
 - [x] Tests: no memory leak across workspaces; tool risk policy enforced
