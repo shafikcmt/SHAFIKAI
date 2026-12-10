@@ -30,3 +30,4 @@ export * from "./chat";
 export * from "./agent";
 export * from "./skills";
 export * from "./billing";
+export * from "./mail";

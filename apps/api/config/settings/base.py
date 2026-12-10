@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "skills",
     "billing",
     "platform_admin",
+    "mail",
 ]
 
 MIDDLEWARE = [
@@ -175,11 +176,23 @@ PADDLE_API_KEY = env("PADDLE_API_KEY")
 PADDLE_WEBHOOK_SECRET = env("PADDLE_WEBHOOK_SECRET")
 PADDLE_WEBHOOK_TOLERANCE_SECONDS = int(env("PADDLE_WEBHOOK_TOLERANCE_SECONDS", "300"))
 
+# Gmail (G1). Google OAuth app stays in "Testing" mode until verification + CASA pass.
+GOOGLE_OAUTH_CLIENT_ID = env("GOOGLE_OAUTH_CLIENT_ID")
+GOOGLE_OAUTH_CLIENT_SECRET = env("GOOGLE_OAUTH_CLIENT_SECRET")
+GOOGLE_OAUTH_REDIRECT_URI = env(
+    "GOOGLE_OAUTH_REDIRECT_URI",
+    f"{env('WEB_ORIGIN', 'http://localhost:3000')}/api/mail/google/callback/",
+)
+MAIL_SYNC_DAYS = int(env("MAIL_SYNC_DAYS", "14"))  # first sync looks back this far
+MAIL_SYNC_MAX = int(env("MAIL_SYNC_MAX", "50"))  # messages fetched per sync run
+MAIL_KEEP_DAYS = int(env("MAIL_KEEP_DAYS", "30"))  # synced mail older than this is deleted
+
 CELERY_BEAT_SCHEDULE = {
     "deliver-due-reminders": {"task": "tasks.tasks.mark_due_reminders", "schedule": 60.0},
     "daily-digests": {"task": "tasks.tasks.build_daily_digests", "schedule": 15 * 60.0},
     "scheduled-skills": {"task": "skills.tasks.run_scheduled_skills", "schedule": 15 * 60.0},
     "expire-subscriptions": {"task": "billing.tasks.expire_subscriptions", "schedule": 60 * 60.0},
+    "sync-mailboxes": {"task": "mail.tasks.sync_all_mailboxes", "schedule": 5 * 60.0},
 }
 
 LOGGING = {

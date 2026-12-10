@@ -53,9 +53,9 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] Tests: skills and documents never leak across workspaces
 
 ## G1 — Gmail module (see ADR 0001)
-- [ ] Google OAuth connect/disconnect; tokens encrypted at rest; disconnect deletes synced data
+- [x] Google OAuth connect/disconnect (PKCE, session-bound state); tokens encrypted at rest; disconnect revokes and deletes synced data
 - [ ] Scopes: `gmail.readonly` (restricted) + `gmail.send` (sensitive); app runs in Google "Testing" mode until verification + CASA assessment pass
-- [ ] Incremental sync of message metadata + bodies needed for summaries (Celery)
+- [x] Incremental sync of message metadata + bodies needed for summaries (Celery, history API; mail older than 30 days is deleted)
 - [ ] AI inbox summary (Bangla/English) and important-mail detection with a visible reason
 - [ ] AI drafts for replies and new mails with To/CC/Subject; send only after the user approves
 - [ ] Reply is sent from the mailbox the mail came to

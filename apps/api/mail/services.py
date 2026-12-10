@@ -1,0 +1,217 @@
+"""Connect, sync and disconnect mailboxes."""
+
+import secrets
+import time
+from datetime import timedelta
+
+from django.conf import settings
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+
+from ai_gateway.crypto import decrypt, encrypt
+from audit.services import record
+from usage.services import check_count_limit
+from workspaces.models import Workspace
+from workspaces.services import membership_for
+
+from . import google
+from .models import Mailbox, MailMessage
+from .parse import message_fields
+
+SESSION_KEY = "gmail_connect"
+STATE_TTL = 600  # seconds the user has to finish Google's consent screen
+
+
+class ConnectError(Exception):
+    """Shown to the user on the Mail page."""
+
+
+def mailboxes_for(workspace: Workspace, user):
+    return Mailbox.objects.for_workspace(workspace).filter(user=user)
+
+
+# --- connect ---------------------------------------------------------------------------------
+
+
+def start_connect(request, workspace: Workspace) -> str:
+    if not google.configured():
+        raise ConnectError("Gmail is not set up on this server yet.")
+    check_count_limit(
+        workspace,
+        field="max_mailboxes",
+        current=mailboxes_for(workspace, request.user).count(),
+        label="mailboxes",
+    )
+    verifier, challenge = google.new_pkce()
+    state = secrets.token_urlsafe(32)
+    # State and PKCE verifier live in the user's session, so the callback only works in the
+    # same browser session that started it (CSRF protection for the OAuth flow).
+    request.session[SESSION_KEY] = {
+        "state": state,
+        "verifier": verifier,
+        "workspace_id": str(workspace.pk),
+        "created": int(time.time()),
+    }
+    return google.authorize_url(state=state, challenge=challenge, login_hint=request.user.email)
+
+
+def finish_connect(request, *, state: str, code: str) -> Mailbox:
+    pending = request.session.pop(SESSION_KEY, None)
+    if (
+        not pending
+        or not state
+        or not secrets.compare_digest(str(pending.get("state", "")), state)
+        or time.time() - int(pending.get("created", 0)) > STATE_TTL
+    ):
+        raise ConnectError("This connection link has expired. Please try again.")
+    membership = membership_for(request.user, pending["workspace_id"])
+    if membership is None:
+        raise ConnectError("You are no longer a member of that workspace.")
+    workspace = membership.workspace
+    token = google.exchange_code(code, pending["verifier"])
+    email = google.profile_email(token["access_token"])
+    with transaction.atomic():
+        Workspace.objects.select_for_update().get(pk=workspace.pk)
+        existing = mailboxes_for(workspace, request.user).filter(
+            provider=Mailbox.Provider.GMAIL, email=email
+        )
+        if not existing.exists():
+            check_count_limit(
+                workspace,
+                field="max_mailboxes",
+                current=mailboxes_for(workspace, request.user).count(),
+                label="mailboxes",
+            )
+        mailbox, _ = Mailbox.objects.update_or_create(
+            workspace=workspace,
+            user=request.user,
+            provider=Mailbox.Provider.GMAIL,
+            email=email,
+            defaults={
+                "refresh_token_encrypted": encrypt(token["refresh_token"]),
+                "access_token_encrypted": encrypt(token["access_token"]),
+                "access_token_expires_at": timezone.now()
+                + timedelta(seconds=int(token.get("expires_in", 3600)) - 60),
+                "scopes": str(token.get("scope", ""))[:500],
+                "status": Mailbox.Status.ACTIVE,
+                "last_error": "",
+            },
+        )
+    record("mail.mailbox.connected", request=request, workspace=workspace, mailbox=str(mailbox.pk))
+    return mailbox
+
+
+def disconnect(mailbox: Mailbox, *, request=None) -> None:
+    """Revoke access at Google and delete everything synced from this mailbox."""
+    refresh = decrypt(mailbox.refresh_token_encrypted)
+    workspace, pk = mailbox.workspace, str(mailbox.pk)
+    mailbox.delete()  # CASCADE removes the synced messages
+    google.revoke(refresh)
+    record("mail.mailbox.disconnected", request=request, workspace=workspace, mailbox=pk)
+
+
+# --- sync ------------------------------------------------------------------------------------
+
+
+def _store(mailbox: Mailbox, msg: dict) -> bool:
+    fields = message_fields(msg)
+    try:
+        with transaction.atomic():
+            MailMessage.objects.create(
+                workspace_id=mailbox.workspace_id,
+                mailbox=mailbox,
+                provider_id=str(msg["id"])[:64],
+                **fields,
+            )
+    except IntegrityError:
+        return False  # already synced
+    return True
+
+
+def _fetch(mailbox: Mailbox, ids: list[str]) -> int:
+    known = set(
+        MailMessage.objects.filter(mailbox=mailbox, provider_id__in=ids).values_list(
+            "provider_id", flat=True
+        )
+    )
+    added = 0
+    for mid in ids:
+        if mid in known:
+            continue
+        try:
+            msg = google.api_get(mailbox, f"/messages/{mid}", {"format": "full"})
+        except LookupError:
+            continue  # deleted between list and fetch
+        added += _store(mailbox, msg)
+    return added
+
+
+def _full_sync(mailbox: Mailbox) -> int:
+    listing = google.api_get(
+        mailbox,
+        "/messages",
+        {
+            "labelIds": "INBOX",
+            "q": f"newer_than:{settings.MAIL_SYNC_DAYS}d",
+            "maxResults": settings.MAIL_SYNC_MAX,
+        },
+    )
+    ids = [m["id"] for m in listing.get("messages") or []]
+    added = _fetch(mailbox, ids)
+    mailbox.history_id = str(google.api_get(mailbox, "/profile").get("historyId", ""))[:32]
+    return added
+
+
+def _incremental(mailbox: Mailbox) -> int:
+    ids: list[str] = []
+    params = {
+        "startHistoryId": mailbox.history_id,
+        "historyTypes": "messageAdded",
+        "labelId": "INBOX",
+    }
+    latest = mailbox.history_id
+    for _ in range(5):  # at most 5 pages per run; the next run continues
+        page = google.api_get(mailbox, "/history", params)
+        latest = str(page.get("historyId", latest))
+        for item in page.get("history") or []:
+            ids += [m["message"]["id"] for m in item.get("messagesAdded") or []]
+        if not page.get("nextPageToken"):
+            break
+        params = {**params, "pageToken": page["nextPageToken"]}
+    added = _fetch(mailbox, list(dict.fromkeys(ids))[: settings.MAIL_SYNC_MAX])
+    mailbox.history_id = latest[:32]
+    return added
+
+
+def sync_mailbox(mailbox: Mailbox) -> int:
+    """Fetch new inbox mail. Returns how many messages were added."""
+    try:
+        if mailbox.history_id:
+            try:
+                added = _incremental(mailbox)
+            except LookupError:  # history too old: start again
+                added = _full_sync(mailbox)
+        else:
+            added = _full_sync(mailbox)
+    except google.NeedsReconnect as exc:
+        mailbox.status, mailbox.last_error = Mailbox.Status.NEEDS_RECONNECT, str(exc)[:200]
+        mailbox.save(update_fields=["status", "last_error", "updated_at"])
+        return 0
+    except google.GoogleError as exc:
+        mailbox.last_error = str(exc)[:200]
+        mailbox.save(update_fields=["last_error", "updated_at"])
+        return 0
+    # Keep only recent mail: less stored personal data, same usefulness for a daily assistant.
+    cutoff = timezone.now() - timedelta(days=settings.MAIL_KEEP_DAYS)
+    MailMessage.objects.filter(mailbox=mailbox, received_at__lt=cutoff).delete()
+    mailbox.last_synced_at = timezone.now()
+    mailbox.last_error = ""
+    mailbox.save(update_fields=["history_id", "last_synced_at", "last_error", "updated_at"])
+    return added
+
+
+def sync_all() -> int:
+    total = 0
+    for mailbox in Mailbox.objects.filter(status=Mailbox.Status.ACTIVE):
+        total += sync_mailbox(mailbox)
+    return total
