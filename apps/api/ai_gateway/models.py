@@ -30,6 +30,13 @@ class AIModel(models.Model):
     allow_platform_key = models.BooleanField(
         default=False, help_text="May run on the platform's own API key (platform pays)."
     )
+    private_data_ok = models.BooleanField(
+        default=False,
+        help_text=(
+            "The provider's terms for this model do not allow training on prompts (paid tier, "
+            "enterprise or local). Only these models may read private data such as mail."
+        ),
+    )
     enabled = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

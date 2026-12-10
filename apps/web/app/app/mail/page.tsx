@@ -29,6 +29,7 @@ export default async function MailPage({
       configured={boxes.configured}
       initialMailboxes={boxes.mailboxes}
       initialMessages={messages}
+      initialAi={boxes.ai}
       outcome={outcome}
       reason={outcome === "error" ? (reason ?? "").slice(0, 200) : ""}
     />

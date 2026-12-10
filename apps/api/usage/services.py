@@ -171,3 +171,24 @@ def check_count_limit(workspace: Workspace, *, field: str, current: int, label: 
         raise PlanLimitReached(
             f"Your plan allows {limit} {label}. Remove one or upgrade your plan to add more."
         )
+
+
+def feature_used_this_month(workspace: Workspace, purpose: str) -> int:
+    """Successful AI calls for one feature (e.g. `mail_draft`) this month, any key source."""
+    _, month = _period_starts()
+    return (
+        UsageEvent.objects.for_workspace(workspace)
+        .filter(purpose=purpose, outcome=UsageEvent.Outcome.OK, created_at__gte=month)
+        .count()
+    )
+
+
+def check_monthly_feature(workspace: Workspace, *, field: str, purpose: str, label: str) -> None:
+    """Raise PlanLimitReached when this month's allowance for a feature is used up."""
+    plan = plan_for(workspace)
+    limit = getattr(plan, field, 0) if plan else 0
+    if feature_used_this_month(workspace, purpose) >= limit:
+        raise PlanLimitReached(
+            f"Your plan includes {limit} {label} a month and they are used up. "
+            "They reset on the 1st, or you can upgrade your plan."
+        )

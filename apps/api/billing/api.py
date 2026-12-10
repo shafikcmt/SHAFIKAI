@@ -44,6 +44,7 @@ class PlanSerializer(serializers.ModelSerializer):
             "max_mailboxes",
             "monthly_voice_minutes",
             "monthly_ai_drafts",
+            "monthly_mail_summaries",
             "prices",
         ]
 

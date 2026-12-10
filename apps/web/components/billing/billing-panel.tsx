@@ -21,6 +21,7 @@ function Limits({ locale, plan }: { locale: Locale; plan: PlanInfo }) {
     ["limitMailboxes", plan.max_mailboxes],
     ["limitVoice", plan.monthly_voice_minutes],
     ["limitDrafts", plan.monthly_ai_drafts],
+    ["limitSummaries", plan.monthly_mail_summaries],
   ];
   return (
     <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 text-sm">
