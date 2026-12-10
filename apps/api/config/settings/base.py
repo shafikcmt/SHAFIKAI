@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     "accounts",
     "core",
     "ai_gateway",
+    "workspaces",
+    "audit",
 ]
 
 MIDDLEWARE = [
@@ -109,9 +111,22 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_THROTTLE_RATES": {
+        "login": env("THROTTLE_LOGIN", "10/min"),
+        "signup": env("THROTTLE_SIGNUP", "5/min"),
+        "password_reset": env("THROTTLE_PASSWORD_RESET", "5/hour"),
+    },
 }
 
 REDIS_URL = env("REDIS_URL", "redis://localhost:6379/0")
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}
+}
+
+WEB_ORIGIN = env("WEB_ORIGIN", "http://localhost:3000")
+EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "no-reply@localhost")
+PASSWORD_RESET_TIMEOUT = 60 * 60  # seconds
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://localhost:6379/1")
 CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", CELERY_BROKER_URL)
 CELERY_TASK_ALWAYS_EAGER = False
