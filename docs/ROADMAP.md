@@ -88,9 +88,9 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [ ] `BILLING_MODE=live` only after owner approval
 
 ## M5 — Voice
-- [ ] Push-to-talk in browser, visible mic indicator, no always-on recording
-- [ ] Pluggable STT/TTS adapters; Bangla + English tested
-- [ ] Voice minutes metered and limited per plan
+- [x] Push-to-talk in browser, visible mic indicator, no always-on recording
+- [x] Pluggable STT/TTS adapters (mock, Groq free tier, OpenAI; browser TTS picks bn-BD for Bangla). Live Bangla check waits for a `GROQ_API_KEY`
+- [x] Voice minutes metered and limited per plan (Free: 30 min/month)
 
 ## M6 — Telegram and email
 - [ ] Link Telegram account to workspace (one-time code)

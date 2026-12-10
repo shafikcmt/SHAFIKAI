@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "platform_admin",
     "mail",
     "calendars",
+    "voice",
 ]
 
 MIDDLEWARE = [
@@ -128,6 +129,7 @@ REST_FRAMEWORK = {
         "login": env("THROTTLE_LOGIN", "10/min"),
         "signup": env("THROTTLE_SIGNUP", "5/min"),
         "password_reset": env("THROTTLE_PASSWORD_RESET", "5/hour"),
+        "voice": env("THROTTLE_VOICE", "20/min"),
     },
 }
 
@@ -223,3 +225,11 @@ GOOGLE_CALENDAR_REDIRECT_URI = env(
     f"{env('WEB_ORIGIN', 'http://localhost:3000')}/api/calendar/google/callback/",
 )
 CALENDAR_DAYS_AHEAD = int(env("CALENDAR_DAYS_AHEAD", "7"))
+
+# Voice (M5). Speech-to-text runs on a pluggable backend; text-to-speech runs in the browser.
+VOICE_STT_BACKEND = env("VOICE_STT_BACKEND", "mock")  # mock | groq | openai
+VOICE_STT_MODEL = env("VOICE_STT_MODEL", "whisper-large-v3-turbo")
+GROQ_API_KEY = env("GROQ_API_KEY")
+OPENAI_API_KEY = env("OPENAI_API_KEY")
+VOICE_MAX_SECONDS = int(env("VOICE_MAX_SECONDS", "60"))  # one push-to-talk recording
+VOICE_MAX_BYTES = int(env("VOICE_MAX_BYTES", str(3 * 1024 * 1024)))
