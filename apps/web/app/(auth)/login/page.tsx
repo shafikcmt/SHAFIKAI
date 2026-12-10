@@ -5,11 +5,13 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
 import { t } from "@/lib/i18n";
 import { cookieLocale, getMe } from "@/lib/server-api";
+import { safeNext } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
-  if (await getMe()) redirect("/app");
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const next = safeNext((await searchParams).next);
+  if (await getMe()) redirect(next);
   const locale = await cookieLocale();
   return (
     <AuthCard
@@ -25,7 +27,7 @@ export default async function LoginPage() {
         </>
       }
     >
-      <LoginForm locale={locale} />
+      <LoginForm locale={locale} next={next} />
     </AuthCard>
   );
 }

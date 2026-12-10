@@ -33,3 +33,4 @@ export * from "./billing";
 export * from "./mail";
 export * from "./calendar";
 export * from "./voice";
+export * from "./devices";

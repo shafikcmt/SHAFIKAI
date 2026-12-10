@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "mail",
     "calendars",
     "voice",
+    "licenses",
 ]
 
 MIDDLEWARE = [
@@ -122,6 +123,7 @@ CSRF_COOKIE_SAMESITE = "Lax"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        "licenses.authentication.DeviceTokenAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
@@ -130,6 +132,8 @@ REST_FRAMEWORK = {
         "signup": env("THROTTLE_SIGNUP", "5/min"),
         "password_reset": env("THROTTLE_PASSWORD_RESET", "5/hour"),
         "voice": env("THROTTLE_VOICE", "20/min"),
+        "device_start": env("THROTTLE_DEVICE_START", "10/hour"),
+        "device_token": env("THROTTLE_DEVICE_TOKEN", "30/min"),
     },
 }
 
@@ -233,3 +237,7 @@ GROQ_API_KEY = env("GROQ_API_KEY")
 OPENAI_API_KEY = env("OPENAI_API_KEY")
 VOICE_MAX_SECONDS = int(env("VOICE_MAX_SECONDS", "60"))  # one push-to-talk recording
 VOICE_MAX_BYTES = int(env("VOICE_MAX_BYTES", str(3 * 1024 * 1024)))
+
+# Desktop app sign-in (device flow, M7)
+DEVICE_CODE_TTL_SECONDS = int(env("DEVICE_CODE_TTL_SECONDS", "600"))
+DEVICE_POLL_INTERVAL_SECONDS = int(env("DEVICE_POLL_INTERVAL_SECONDS", "5"))

@@ -10,7 +10,7 @@ import { t, type Locale } from "@/lib/i18n";
 
 import { useSubmit } from "./use-submit";
 
-export function LoginForm({ locale }: { locale: Locale }) {
+export function LoginForm({ locale, next = "/app" }: { locale: Locale; next?: string }) {
   const router = useRouter();
   const { pending, fieldErrors, error, run } = useSubmit(t(locale, "genericError"));
 
@@ -21,7 +21,7 @@ export function LoginForm({ locale }: { locale: Locale }) {
       const api = createClient();
       await api.ensureCsrf();
       await api.login({ email: String(form.get("email")), password: String(form.get("password")) });
-      router.push("/app");
+      router.push(next);
       router.refresh();
     });
   }

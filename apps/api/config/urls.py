@@ -13,6 +13,7 @@ urlpatterns = [
     path("api/auth/", include("accounts.urls")),
     path("api/workspaces/", include("workspaces.urls")),
     path("api/billing/", include("billing.urls")),
+    path("api/devices/", include("licenses.urls")),
     path("api/platform/", include("platform_admin.urls")),
     path("api/mail/google/callback/", google_callback, name="google-callback"),
     path("api/mail/microsoft/callback/", microsoft_callback, name="microsoft-callback"),

@@ -100,11 +100,11 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 
 ## M7 — Windows desktop (Tauri)
 - [ ] Packaging proof of concept (signed installer plan documented)
-- [ ] Login via browser handoff; uses cloud API only
+- [x] Login via browser handoff (device code, RFC 8628); uses cloud API only — API + web side done, app side next
 - [ ] Global hotkey, floating bar, push-to-talk
 - [ ] Allowlisted local actions (open app, media control) each behind user permission
 - [ ] User-chosen folder access (read-only by default): explain a file, attach it to a drafted mail; send/delete/move always need approval
-- [ ] Device activation + revoke; plan device limit
+- [x] Device activation + revoke; plan device limit
 
 ## Later
 Developer Agent (GitHub read-only first), Business Agent (mock adapters first), WhatsApp Business, organizations/teams, enterprise, public beta hardening (load + security testing, backup restore drill).
