@@ -8,10 +8,17 @@ import {
   type Conversation,
   type StreamEvent,
 } from "@shafik/api-client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { ToolSteps } from "@/components/agent/tool-steps";
 import { Markdown } from "@/components/chat/markdown";
+import { speak, VoiceInput } from "@/components/chat/voice-input";
 import { Button } from "@/components/ui/button";
 import { controlClass, FormAlert } from "@/components/ui/field";
 import { t, type Locale } from "@/lib/i18n";
@@ -28,7 +35,23 @@ interface Props {
 
 const api = createChatClient();
 
-export function ChatApp({ locale, workspaceId, canWrite, initialConversations, models, defaultModel }: Props) {
+function subscribeReadAloud(onChange: () => void) {
+  window.addEventListener("read-aloud", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener("read-aloud", onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+export function ChatApp({
+  locale,
+  workspaceId,
+  canWrite,
+  initialConversations,
+  models,
+  defaultModel,
+}: Props) {
   const [conversations, setConversations] = useState(initialConversations);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -36,9 +59,21 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Remembered per browser; off by default (and on the server).
+  const readAloud = useSyncExternalStore(
+    subscribeReadAloud,
+    () => localStorage.getItem("readAloud") === "1",
+    () => false,
+  );
   const replyId = useRef<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+
+  function toggleReadAloud(on: boolean) {
+    window.localStorage.setItem("readAloud", on ? "1" : "0");
+    window.dispatchEvent(new Event("read-aloud"));
+    if (!on && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
 
   useEffect(() => {
     bottom.current?.scrollIntoView?.({ block: "end" });
@@ -70,7 +105,8 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
 
   async function changeModel(key: string) {
     setModel(key);
-    if (activeId) await api.updateConversation(workspaceId, activeId, { model: key });
+    if (activeId)
+      await api.updateConversation(workspaceId, activeId, { model: key });
   }
 
   function onEvent(e: StreamEvent) {
@@ -92,14 +128,28 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
       ]);
     } else if (e.event === "delta") {
       const id = replyId.current;
-      setMessages((list) => list.map((m) => (m.id === id ? { ...m, content: m.content + e.data.text } : m)));
+      setMessages((list) =>
+        list.map((m) =>
+          m.id === id ? { ...m, content: m.content + e.data.text } : m,
+        ),
+      );
     } else if (e.event === "tool") {
       const id = replyId.current;
       const step = e.data;
-      setMessages((list) => list.map((m) => (m.id === id ? { ...m, tool_log: [...(m.tool_log ?? []), step] } : m)));
+      setMessages((list) =>
+        list.map((m) =>
+          m.id === id ? { ...m, tool_log: [...(m.tool_log ?? []), step] } : m,
+        ),
+      );
     } else {
       const final = e.data.message;
       setMessages((list) => list.map((m) => (m.id === final.id ? final : m)));
+      if (
+        localStorage.getItem("readAloud") === "1" &&
+        final.status === "complete" &&
+        final.content
+      )
+        speak(final.content);
     }
   }
 
@@ -132,11 +182,20 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
         },
       ]);
       abort.current = new AbortController();
-      await api.streamMessage(workspaceId, chatId, content, onEvent, abort.current.signal);
+      await api.streamMessage(
+        workspaceId,
+        chatId,
+        content,
+        onEvent,
+        abort.current.signal,
+      );
       setConversations((list) => {
         const current = list.find((c) => c.id === chatId);
         if (!current) return list;
-        const updated = { ...current, title: current.title || content.slice(0, 60) };
+        const updated = {
+          ...current,
+          title: current.title || content.slice(0, 60),
+        };
         return [updated, ...list.filter((c) => c.id !== chatId)];
       });
     } catch (err) {
@@ -155,7 +214,9 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
 
   async function stop() {
     if (activeId && replyId.current) {
-      await api.cancelMessage(workspaceId, activeId, replyId.current).catch(() => abort.current?.abort());
+      await api
+        .cancelMessage(workspaceId, activeId, replyId.current)
+        .catch(() => abort.current?.abort());
     } else {
       abort.current?.abort();
     }
@@ -167,8 +228,15 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
         <Button variant="outline" onClick={newChat} disabled={!canWrite}>
           + {t(locale, "newChat")}
         </Button>
-        <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto md:max-h-none" aria-label={t(locale, "chatTitle")}>
-          {conversations.length === 0 && <li className="px-2 py-2 text-sm text-muted">{t(locale, "noChats")}</li>}
+        <ul
+          className="flex max-h-48 flex-col gap-1 overflow-y-auto md:max-h-none"
+          aria-label={t(locale, "chatTitle")}
+        >
+          {conversations.length === 0 && (
+            <li className="px-2 py-2 text-sm text-muted">
+              {t(locale, "noChats")}
+            </li>
+          )}
           {conversations.map((c) => (
             <li key={c.id} className="group flex items-center gap-1">
               <button
@@ -177,7 +245,9 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
                 aria-current={c.id === activeId ? "true" : undefined}
                 className={cn(
                   "min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-left text-sm",
-                  c.id === activeId ? "bg-raised font-medium text-fg-strong" : "text-fg-2 hover:bg-surface-2",
+                  c.id === activeId
+                    ? "bg-raised font-medium text-fg-strong"
+                    : "text-fg-2 hover:bg-surface-2",
                 )}
               >
                 {c.title || t(locale, "untitled")}
@@ -197,41 +267,76 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
 
       <section className="flex min-h-[60vh] min-w-0 flex-1 flex-col rounded-[14px] border border-line bg-surface">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-          <h1 className="text-lg font-semibold text-fg-strong">{t(locale, "chatTitle")}</h1>
-          <label className="flex items-center gap-2 text-sm text-muted">
-            {t(locale, "model")}
-            <select
-              value={model ?? ""}
-              onChange={(e) => changeModel(e.target.value)}
-              disabled={streaming}
-              className={cn(controlClass, "h-9 px-2 text-sm")}
-            >
-              {models.map((m) => (
-                <option key={m.key} value={m.key} disabled={!m.usable}>
-                  {m.display_name}
-                  {m.needs_key ? ` (${t(locale, "needsKey")})` : !m.usable ? ` (${t(locale, "unavailable")})` : ""}
-                </option>
-              ))}
-            </select>
-          </label>
+          <h1 className="text-lg font-semibold text-fg-strong">
+            {t(locale, "chatTitle")}
+          </h1>
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2 text-sm text-fg-2">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-[var(--color-accent)]"
+                checked={readAloud}
+                onChange={(e) => toggleReadAloud(e.target.checked)}
+              />
+              {t(locale, "readAloud")}
+            </label>
+            <label className="flex items-center gap-2 text-sm text-muted">
+              {t(locale, "model")}
+              <select
+                value={model ?? ""}
+                onChange={(e) => changeModel(e.target.value)}
+                disabled={streaming}
+                className={cn(controlClass, "h-9 px-2 text-sm")}
+              >
+                {models.map((m) => (
+                  <option key={m.key} value={m.key} disabled={!m.usable}>
+                    {m.display_name}
+                    {m.needs_key
+                      ? ` (${t(locale, "needsKey")})`
+                      : !m.usable
+                        ? ` (${t(locale, "unavailable")})`
+                        : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4" aria-live="polite" data-testid="chat-log">
-          {messages.length === 0 && <p className="text-sm text-muted">{t(locale, "emptyChat")}</p>}
+        <div
+          className="flex-1 overflow-y-auto px-4 py-4"
+          aria-live="polite"
+          data-testid="chat-log"
+        >
+          {messages.length === 0 && (
+            <p className="text-sm text-muted">{t(locale, "emptyChat")}</p>
+          )}
           <ol className="flex flex-col gap-4">
             {messages.map((m) => (
-              <li key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
+              <li
+                key={m.id}
+                className={cn(
+                  "flex",
+                  m.role === "user" ? "justify-end" : "justify-start",
+                )}
+              >
                 <div
                   className={cn(
                     "max-w-[85%] rounded-2xl px-4 py-2.5",
-                    m.role === "user" ? "bg-raised text-fg-strong ring-1 ring-accent/30" : "bg-surface-2 ring-1 ring-line",
+                    m.role === "user"
+                      ? "bg-raised text-fg-strong ring-1 ring-accent/30"
+                      : "bg-surface-2 ring-1 ring-line",
                   )}
                   data-role={m.role}
                   data-status={m.status}
                 >
-                  <span className="sr-only">{t(locale, m.role === "user" ? "you" : "assistant")}: </span>
+                  <span className="sr-only">
+                    {t(locale, m.role === "user" ? "you" : "assistant")}:{" "}
+                  </span>
                   {m.role === "user" ? (
-                    <p className="whitespace-pre-wrap text-[15px]">{m.content}</p>
+                    <p className="whitespace-pre-wrap text-[15px]">
+                      {m.content}
+                    </p>
                   ) : (
                     <>
                       {m.skill && (
@@ -239,15 +344,26 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
                           {t(locale, "usingSkill")}: {m.skill}
                         </p>
                       )}
-                      <ToolSteps locale={locale} workspaceId={workspaceId} steps={m.tool_log ?? []} />
+                      <ToolSteps
+                        locale={locale}
+                        workspaceId={workspaceId}
+                        steps={m.tool_log ?? []}
+                      />
                       {m.content && <Markdown text={m.content} />}
                       {m.status === "streaming" && (
-                        <span className="inline-block h-4 w-2 animate-pulse bg-muted align-middle" aria-hidden />
+                        <span
+                          className="inline-block h-4 w-2 animate-pulse bg-muted align-middle"
+                          aria-hidden
+                        />
                       )}
                       {m.status === "cancelled" && (
-                        <p className="mt-1 text-xs text-muted">{t(locale, "replyCancelled")}</p>
+                        <p className="mt-1 text-xs text-muted">
+                          {t(locale, "replyCancelled")}
+                        </p>
                       )}
-                      {m.status === "error" && <p className="mt-1 text-sm text-danger">{m.error}</p>}
+                      {m.status === "error" && (
+                        <p className="mt-1 text-sm text-danger">{m.error}</p>
+                      )}
                     </>
                   )}
                 </div>
@@ -257,9 +373,12 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
           <div ref={bottom} />
         </div>
 
-        <form onSubmit={send} className="flex flex-col gap-2 border-t border-line p-3">
+        <form
+          onSubmit={send}
+          className="flex flex-col gap-2 border-t border-line p-3"
+        >
           {error && <FormAlert>{error}</FormAlert>}
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2 sm:flex-nowrap">
             <label htmlFor="chat-input" className="sr-only">
               {t(locale, "chatPlaceholder")}
             </label>
@@ -277,17 +396,31 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
               maxLength={8000}
               disabled={!canWrite}
               placeholder={t(locale, "chatPlaceholder")}
-              className={cn(controlClass, "min-h-11 flex-1 resize-none px-3 py-2 text-base")}
+              className={cn(
+                controlClass,
+                "min-h-11 min-w-0 flex-1 basis-full resize-none px-3 py-2 text-base sm:basis-0",
+              )}
             />
-            {streaming ? (
-              <Button type="button" variant="outline" onClick={stop}>
-                {t(locale, "stop")}
-              </Button>
-            ) : (
-              <Button type="submit" disabled={!canWrite || !input.trim()}>
-                {t(locale, "send")}
-              </Button>
-            )}
+            <div className="ml-auto flex shrink-0 gap-2">
+              <VoiceInput
+                locale={locale}
+                workspaceId={workspaceId}
+                disabled={!canWrite || streaming}
+                onText={(text) =>
+                  setInput((current) => (current ? `${current} ${text}` : text))
+                }
+                onError={setError}
+              />
+              {streaming ? (
+                <Button type="button" variant="outline" onClick={stop}>
+                  {t(locale, "stop")}
+                </Button>
+              ) : (
+                <Button type="submit" disabled={!canWrite || !input.trim()}>
+                  {t(locale, "send")}
+                </Button>
+              )}
+            </div>
           </div>
         </form>
       </section>

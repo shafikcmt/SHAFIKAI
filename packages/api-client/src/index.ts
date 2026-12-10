@@ -32,3 +32,4 @@ export * from "./skills";
 export * from "./billing";
 export * from "./mail";
 export * from "./calendar";
+export * from "./voice";
