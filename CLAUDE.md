@@ -36,6 +36,9 @@ Modular Django monolith. No microservices unless an isolation boundary needs it.
 11. Do not claim tests pass unless you ran them in this session. Report failures honestly.
 12. Deploys happen only through GitHub Actions, never by manual server commands.
 
+## UI rule (owner)
+Every screen must look smart, professional and standard, and stay the same as the approved design canvas (dark PA hub look). Use the tokens and primitives in `docs/DESIGN_SYSTEM.md`; no raw colours or ad-hoc styles. Check new screens with screenshots at desktop and 375px before calling them done.
+
 ## Style
 - Python: ruff, type hints, small apps under `apps/api/<module>/`.
 - TS: strict mode, server components by default, API calls through `packages/api-client`.

@@ -31,7 +31,7 @@ export function ResetForm({ locale, uid, token }: { locale: Locale; uid?: string
     return (
       <div className="flex flex-col gap-4">
         <FormAlert tone="success">{done}</FormAlert>
-        <Link href="/login" className="font-semibold text-indigo-700">
+        <Link href="/login" className="font-semibold text-accent-soft">
           {t(locale, "loginButton")}
         </Link>
       </div>

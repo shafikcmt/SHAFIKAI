@@ -12,7 +12,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Markdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
-import { FormAlert } from "@/components/ui/field";
+import { controlClass, FormAlert } from "@/components/ui/field";
 import { t, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -162,7 +162,7 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
           + {t(locale, "newChat")}
         </Button>
         <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto md:max-h-none" aria-label={t(locale, "chatTitle")}>
-          {conversations.length === 0 && <li className="px-2 py-2 text-sm text-slate-500">{t(locale, "noChats")}</li>}
+          {conversations.length === 0 && <li className="px-2 py-2 text-sm text-muted">{t(locale, "noChats")}</li>}
           {conversations.map((c) => (
             <li key={c.id} className="group flex items-center gap-1">
               <button
@@ -171,7 +171,7 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
                 aria-current={c.id === activeId ? "true" : undefined}
                 className={cn(
                   "min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-left text-sm",
-                  c.id === activeId ? "bg-indigo-50 font-medium text-indigo-900" : "text-slate-700 hover:bg-slate-100",
+                  c.id === activeId ? "bg-raised font-medium text-fg-strong" : "text-fg-2 hover:bg-surface-2",
                 )}
               >
                 {c.title || t(locale, "untitled")}
@@ -180,7 +180,7 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
                 type="button"
                 onClick={() => remove(c.id)}
                 aria-label={`${t(locale, "deleteChat")}: ${c.title || t(locale, "untitled")}`}
-                className="rounded px-2 py-1 text-xs text-slate-500 hover:bg-red-50 hover:text-red-700"
+                className="rounded px-2 py-1 text-xs text-muted hover:bg-danger-bg hover:text-danger"
               >
                 {t(locale, "deleteKey")}
               </button>
@@ -189,16 +189,16 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
         </ul>
       </aside>
 
-      <section className="flex min-h-[60vh] min-w-0 flex-1 flex-col rounded-xl border border-slate-200 bg-white shadow-sm">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
-          <h1 className="text-lg font-semibold text-slate-900">{t(locale, "chatTitle")}</h1>
-          <label className="flex items-center gap-2 text-sm text-slate-600">
+      <section className="flex min-h-[60vh] min-w-0 flex-1 flex-col rounded-[14px] border border-line bg-surface">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <h1 className="text-lg font-semibold text-fg-strong">{t(locale, "chatTitle")}</h1>
+          <label className="flex items-center gap-2 text-sm text-muted">
             {t(locale, "model")}
             <select
               value={model ?? ""}
               onChange={(e) => changeModel(e.target.value)}
               disabled={streaming}
-              className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm"
+              className={cn(controlClass, "h-9 px-2 text-sm")}
             >
               {models.map((m) => (
                 <option key={m.key} value={m.key} disabled={!m.usable}>
@@ -211,14 +211,14 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
         </header>
 
         <div className="flex-1 overflow-y-auto px-4 py-4" aria-live="polite" data-testid="chat-log">
-          {messages.length === 0 && <p className="text-sm text-slate-500">{t(locale, "emptyChat")}</p>}
+          {messages.length === 0 && <p className="text-sm text-muted">{t(locale, "emptyChat")}</p>}
           <ol className="flex flex-col gap-4">
             {messages.map((m) => (
               <li key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
                 <div
                   className={cn(
                     "max-w-[85%] rounded-2xl px-4 py-2.5",
-                    m.role === "user" ? "bg-indigo-600 text-white" : "bg-slate-50 ring-1 ring-slate-200",
+                    m.role === "user" ? "bg-raised text-fg-strong ring-1 ring-accent/30" : "bg-surface-2 ring-1 ring-line",
                   )}
                   data-role={m.role}
                   data-status={m.status}
@@ -230,12 +230,12 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
                     <>
                       {m.content && <Markdown text={m.content} />}
                       {m.status === "streaming" && (
-                        <span className="inline-block h-4 w-2 animate-pulse bg-slate-400 align-middle" aria-hidden />
+                        <span className="inline-block h-4 w-2 animate-pulse bg-muted align-middle" aria-hidden />
                       )}
                       {m.status === "cancelled" && (
-                        <p className="mt-1 text-xs text-slate-500">{t(locale, "replyCancelled")}</p>
+                        <p className="mt-1 text-xs text-muted">{t(locale, "replyCancelled")}</p>
                       )}
-                      {m.status === "error" && <p className="mt-1 text-sm text-red-700">{m.error}</p>}
+                      {m.status === "error" && <p className="mt-1 text-sm text-danger">{m.error}</p>}
                     </>
                   )}
                 </div>
@@ -245,7 +245,7 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
           <div ref={bottom} />
         </div>
 
-        <form onSubmit={send} className="flex flex-col gap-2 border-t border-slate-200 p-3">
+        <form onSubmit={send} className="flex flex-col gap-2 border-t border-line p-3">
           {error && <FormAlert>{error}</FormAlert>}
           <div className="flex items-end gap-2">
             <label htmlFor="chat-input" className="sr-only">
@@ -265,7 +265,7 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
               maxLength={8000}
               disabled={!canWrite}
               placeholder={t(locale, "chatPlaceholder")}
-              className="min-h-11 flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-base outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+              className={cn(controlClass, "min-h-11 flex-1 resize-none px-3 py-2 text-base")}
             />
             {streaming ? (
               <Button type="button" variant="outline" onClick={stop}>

@@ -22,7 +22,7 @@ export function HealthStatus({ result, locale = "en" }: { result: HealthResult; 
         </span>
         <Badge tone={apiState === "ok" ? "ok" : "error"}>{apiState === "ok" ? "●" : "!"}</Badge>
       </p>
-      <dl className="mt-3 space-y-2 text-sm text-slate-600">
+      <dl className="mt-3 space-y-2 text-sm text-muted">
         {rows.map((row) => (
           <div key={row.label} className="flex justify-between">
             <dt>{row.label}</dt>
@@ -32,7 +32,7 @@ export function HealthStatus({ result, locale = "en" }: { result: HealthResult; 
           </div>
         ))}
       </dl>
-      {!result.reachable && <p className="mt-3 text-sm text-red-700">{result.error}</p>}
+      {!result.reachable && <p className="mt-3 text-sm text-danger">{result.error}</p>}
     </Card>
   );
 }

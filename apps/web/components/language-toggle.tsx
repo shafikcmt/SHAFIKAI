@@ -16,14 +16,14 @@ export function LanguageToggle({ locale, className }: { locale: Locale; classNam
     router.refresh();
   };
   return (
-    <div role="group" aria-label="Language" className={cn("inline-flex overflow-hidden rounded-lg border border-slate-300 text-sm", className)}>
+    <div role="group" aria-label="Language" className={cn("inline-flex overflow-hidden rounded-lg border border-line text-sm", className)}>
       {(["en", "bn"] as const).map((l) => (
         <button
           key={l}
           type="button"
           aria-pressed={locale === l}
           onClick={() => choose(l)}
-          className={cn("px-3 py-1.5", locale === l ? "bg-slate-900 text-white" : "bg-white text-slate-800")}
+          className={cn("px-3 py-1.5", locale === l ? "bg-raised text-fg-strong" : "bg-transparent text-muted hover:text-fg")}
         >
           {l === "en" ? "EN" : "বাংলা"}
         </button>

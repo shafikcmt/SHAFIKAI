@@ -19,22 +19,22 @@ export default async function AppHome() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900" data-testid="greeting">
+        <h1 className="text-2xl font-bold text-fg-strong" data-testid="greeting">
           {t(locale, "greeting")}, {me.user.name}
         </h1>
-        <p className="mt-1 text-slate-600">{t(locale, "homeIntro")}</p>
+        <p className="mt-1 text-muted">{t(locale, "homeIntro")}</p>
       </div>
       {workspace && (
         <Card>
           <dl className="grid gap-4 sm:grid-cols-2">
             <div>
-              <dt className="text-sm text-slate-500">{t(locale, "workspace")}</dt>
+              <dt className="text-sm text-muted">{t(locale, "workspace")}</dt>
               <dd className="mt-1 font-semibold" data-testid="workspace-name">
                 {workspace.name}
               </dd>
             </div>
             <div>
-              <dt className="text-sm text-slate-500">{t(locale, "role")}</dt>
+              <dt className="text-sm text-muted">{t(locale, "role")}</dt>
               <dd className="mt-1 font-semibold">{workspace.role ? t(locale, `role_${workspace.role}`) : "-"}</dd>
             </div>
           </dl>
@@ -42,12 +42,12 @@ export default async function AppHome() {
       )}
       {usage && <UsageCard locale={locale} usage={usage} />}
       <section>
-        <h2 className="mb-3 text-lg font-semibold text-slate-900">{t(locale, "comingTitle")}</h2>
+        <h2 className="mb-3 text-lg font-semibold text-fg-strong">{t(locale, "comingTitle")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {coming.map((c) => (
             <Card key={c.title}>
               <CardTitle className="text-base">{t(locale, c.title)}</CardTitle>
-              <p className="mt-2 text-sm text-slate-600">{t(locale, c.body)}</p>
+              <p className="mt-2 text-sm text-muted">{t(locale, c.body)}</p>
             </Card>
           ))}
         </div>

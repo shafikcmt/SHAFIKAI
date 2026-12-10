@@ -14,7 +14,7 @@ export default async function SettingsPage() {
   const credentials = workspace ? await (await serverChatClient()).listCredentials(workspace.id) : [];
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold text-slate-900">{t(locale, "settingsTitle")}</h1>
+      <h1 className="text-2xl font-bold text-fg-strong">{t(locale, "settingsTitle")}</h1>
       <SettingsForm locale={locale} me={me} />
       {workspace && (
         <AiKeys

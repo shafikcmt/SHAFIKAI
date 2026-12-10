@@ -20,26 +20,26 @@ const items: { key: MessageKey; href?: string }[] = [
 export function Nav({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-col md:overflow-visible md:px-0">
       {items.map((item) => {
         const label = t(locale, item.key);
         if (!item.href) {
           return (
-            <li key={item.key} className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-slate-400">
+            <li key={item.key} className="flex shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-muted">
               <span>{label}</span>
-              <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-300">{t(locale, "soon")}</span>
+              <span className="rounded bg-raised px-1.5 py-0.5 text-[11px] text-fg-2">{t(locale, "soon")}</span>
             </li>
           );
         }
         const active = pathname === item.href;
         return (
-          <li key={item.key}>
+          <li key={item.key} className="shrink-0">
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "block rounded-lg px-3 py-2.5 text-sm",
-                active ? "bg-slate-800 font-medium text-white" : "text-slate-300 hover:bg-slate-800/60 hover:text-white",
+                "block whitespace-nowrap rounded-lg px-3 py-2.5 text-sm",
+                active ? "bg-raised font-medium text-fg-strong" : "text-fg-2 hover:bg-raised/60 hover:text-fg-strong",
               )}
             >
               {label}

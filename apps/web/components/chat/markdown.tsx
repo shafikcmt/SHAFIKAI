@@ -8,22 +8,22 @@ import remarkGfm from "remark-gfm";
  */
 export function Markdown({ text }: { text: string }) {
   return (
-    <div className="markdown text-[15px] leading-relaxed text-slate-800">
+    <div className="markdown text-[15px] leading-relaxed text-fg">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         skipHtml
         urlTransform={defaultUrlTransform}
         components={{
           a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-indigo-700 underline">
+            <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-accent-soft underline">
               {children}
             </a>
           ),
           code: ({ className, children }) => (
-            <code className={`${className ?? ""} rounded bg-slate-100 px-1 py-0.5 font-mono text-[13px]`}>{children}</code>
+            <code className={`${className ?? ""} rounded bg-surface-2 px-1 py-0.5 font-mono text-[13px]`}>{children}</code>
           ),
           pre: ({ children }) => (
-            <pre className="my-2 overflow-x-auto rounded-lg bg-slate-900 p-3 text-slate-100 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-slate-100">
+            <pre className="my-2 overflow-x-auto rounded-lg bg-surface p-3 text-fg [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-fg">
               {children}
             </pre>
           ),
@@ -32,7 +32,7 @@ export function Markdown({ text }: { text: string }) {
           p: ({ children }) => <p className="my-1.5">{children}</p>,
           table: ({ children }) => (
             <div className="my-2 overflow-x-auto">
-              <table className="border-collapse text-sm [&_td]:border [&_td]:border-slate-200 [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-slate-200 [&_th]:px-2 [&_th]:py-1">
+              <table className="border-collapse text-sm [&_td]:border [&_td]:border-line [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-line [&_th]:px-2 [&_th]:py-1">
                 {children}
               </table>
             </div>

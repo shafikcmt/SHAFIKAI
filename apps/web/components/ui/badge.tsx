@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
 const badgeVariants = cva("inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium", {
   variants: {
     tone: {
-      ok: "bg-green-100 text-green-800",
-      error: "bg-red-100 text-red-800",
-      neutral: "bg-slate-100 text-slate-700",
+      ok: "bg-success-bg text-success",
+      error: "bg-danger-bg text-danger",
+      neutral: "bg-surface-2 text-fg-2",
     },
   },
   defaultVariants: { tone: "neutral" },
