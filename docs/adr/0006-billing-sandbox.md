@@ -31,6 +31,7 @@
    a new ADR.
 7. Only workspace owners and admins can start a checkout or see payments.
 
-## Not done yet (M4b)
-Admin overview (users, subscriptions, payments, usage and AI cost per user) and
-`docs/COST_AND_PRICING.md`.
+## M4b
+Staff-only platform overview (`/api/platform/overview/`, Admin page): 30-day counts, AI cost
+and revenue per user. It reads counts and money only, never chats, notes, documents or mail,
+answers 404 to non-staff, and every view is audited. Pricing method: `docs/COST_AND_PRICING.md`.

@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "knowledge",
     "skills",
     "billing",
+    "platform_admin",
 ]
 
 MIDDLEWARE = [

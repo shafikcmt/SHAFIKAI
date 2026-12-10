@@ -103,8 +103,13 @@ def test_update_profile_language(api: APIClient, make_user) -> None:
         "email": user.email,
         "name": "রহিম",
         "language": "bn",
+        "is_staff": False,
     }
     assert api.patch("/api/auth/me/", {"language": "fr"}, format="json").status_code == 400
+    # Staff status is read-only through the API.
+    api.patch("/api/auth/me/", {"is_staff": True}, format="json")
+    user.refresh_from_db()
+    assert user.is_staff is False
 
 
 def test_password_reset_flow(api: APIClient, make_user) -> None:

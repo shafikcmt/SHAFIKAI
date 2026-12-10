@@ -62,3 +62,42 @@ export function createBillingClient(opts: ClientOptions = {}) {
       request<{ url: string }>("POST", `${ws(wsId)}/billing/checkout/`, { price_id: priceId }, opts),
   };
 }
+
+export interface PlatformOverview {
+  window_days: number;
+  totals: {
+    users: number;
+    workspaces: number;
+    ai_calls: number;
+    tokens: number;
+    ai_cost_micros: number;
+    platform_ai_cost_micros: number;
+    subscriptions: Record<string, number>;
+    revenue: { currency: string; amount_minor: number; count: number }[];
+  };
+  users: {
+    id: string;
+    email: string;
+    name: string;
+    joined: string;
+    workspaces: number;
+    plan: string;
+    ai_calls: number;
+    tokens: number;
+    ai_cost_micros: number;
+    paid: Record<string, number>;
+  }[];
+}
+
+/** Staff-only platform overview. Counts and money only, never customer content. */
+export function createPlatformClient(opts: ClientOptions = {}) {
+  return {
+    overview: (q = "") =>
+      request<PlatformOverview>(
+        "GET",
+        `/api/platform/overview/${q ? `?q=${encodeURIComponent(q)}` : ""}`,
+        undefined,
+        opts,
+      ),
+  };
+}

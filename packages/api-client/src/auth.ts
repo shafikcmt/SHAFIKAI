@@ -12,6 +12,8 @@ export interface User {
   email: string;
   name: string;
   language: Language;
+  /** Platform staff (admin area). */
+  is_staff?: boolean;
 }
 
 export interface Workspace {
