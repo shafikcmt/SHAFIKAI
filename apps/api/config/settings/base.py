@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -53,6 +54,7 @@ INSTALLED_APPS = [
     "search",
     "knowledge",
     "skills",
+    "billing",
 ]
 
 MIDDLEWARE = [
@@ -158,10 +160,25 @@ WEB_SEARCH_DAILY_LIMIT = int(env("WEB_SEARCH_DAILY_LIMIT", "30"))  # per workspa
 # Knowledge base (M3b): upload limit per file. Only extracted text is stored.
 KNOWLEDGE_MAX_UPLOAD_MB = int(env("KNOWLEDGE_MAX_UPLOAD_MB", "5"))
 
+# Billing (M4): sandbox only. "live" is refused until the owner approves real payments.
+BILLING_MODE = env("BILLING_MODE", "disabled")  # disabled | sandbox
+if BILLING_MODE not in {"disabled", "sandbox"}:
+    raise ImproperlyConfigured(
+        "BILLING_MODE must be 'disabled' or 'sandbox' (live is not allowed yet)."
+    )
+BILLING_CALLBACK_BASE_URL = env("BILLING_CALLBACK_BASE_URL", "http://localhost:8000")
+BILLING_GRACE_DAYS = int(env("BILLING_GRACE_DAYS", "3"))
+SSLCOMMERZ_STORE_ID = env("SSLCOMMERZ_STORE_ID")
+SSLCOMMERZ_STORE_PASSWORD = env("SSLCOMMERZ_STORE_PASSWORD")
+PADDLE_API_KEY = env("PADDLE_API_KEY")
+PADDLE_WEBHOOK_SECRET = env("PADDLE_WEBHOOK_SECRET")
+PADDLE_WEBHOOK_TOLERANCE_SECONDS = int(env("PADDLE_WEBHOOK_TOLERANCE_SECONDS", "300"))
+
 CELERY_BEAT_SCHEDULE = {
     "deliver-due-reminders": {"task": "tasks.tasks.mark_due_reminders", "schedule": 60.0},
     "daily-digests": {"task": "tasks.tasks.build_daily_digests", "schedule": 15 * 60.0},
     "scheduled-skills": {"task": "skills.tasks.run_scheduled_skills", "schedule": 15 * 60.0},
+    "expire-subscriptions": {"task": "billing.tasks.expire_subscriptions", "schedule": 60 * 60.0},
 }
 
 LOGGING = {

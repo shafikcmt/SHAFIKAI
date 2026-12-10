@@ -10,6 +10,7 @@ urlpatterns = [
     path("api/health/", health, name="health"),
     path("api/auth/", include("accounts.urls")),
     path("api/workspaces/", include("workspaces.urls")),
+    path("api/billing/", include("billing.urls")),
 ]
 
 if settings.DEBUG:

@@ -92,6 +92,15 @@ HttpOnly on the web origin and no CORS is needed. Unsafe requests send the `csrf
   extracted text chunks are stored, not the file. Scanned PDFs (images only) are refused for now.
 - Plan limits: `Plan.max_skills` and `Plan.max_documents` (Free: 3 and 5), editable in admin.
 
+## Plans and billing (M4, sandbox only)
+- Plans: Django admin → Usage → Plans (limits, `is_public`); prices: Billing → Plan prices
+  (amount in paisa/cents; Paddle prices need the `pri_…` id from the Paddle sandbox).
+- Turn on test payments with `BILLING_MODE=sandbox` plus sandbox credentials:
+  SSLCOMMERZ store id/password from developer.sslcommerz.com, Paddle sandbox API key and
+  notification secret. `BILLING_CALLBACK_BASE_URL` must be a URL the gateways can reach
+  (for local tests use a tunnel). Paddle webhook URL: `/api/billing/webhooks/paddle/`.
+- `BILLING_MODE=live` is refused at start-up until the owner approves real payments.
+
 ## Free services (default setup)
 Everything runs free by default; each piece is a setting, so it can be upgraded later.
 - **AI model:** the Free plan's default model is `gemini-flash-free` (Gemini free tier, price 0).

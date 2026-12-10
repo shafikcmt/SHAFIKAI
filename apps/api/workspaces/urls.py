@@ -16,4 +16,5 @@ urlpatterns = [
     path("<uuid:workspace_id>/", include("tasks.urls")),
     path("<uuid:workspace_id>/", include("knowledge.urls")),
     path("<uuid:workspace_id>/", include("skills.urls")),
+    path("<uuid:workspace_id>/", include("billing.workspace_urls")),
 ]
