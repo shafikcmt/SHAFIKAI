@@ -31,8 +31,8 @@ class MeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "email", "name", "language"]
-        read_only_fields = ["id", "email"]
+        fields = ["id", "email", "name", "language", "is_staff"]
+        read_only_fields = ["id", "email", "is_staff"]
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):

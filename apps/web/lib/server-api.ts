@@ -6,6 +6,7 @@ import {
   createBillingClient,
   createChatClient,
   createClient,
+  createPlatformClient,
   createSkillsClient,
   type Me,
 } from "@shafik/api-client";
@@ -36,6 +37,11 @@ export async function serverAgentClient() {
 /** Plans, subscription and payments from server components. */
 export async function serverBillingClient() {
   return createBillingClient(await serverOptions());
+}
+
+/** Staff-only platform overview from server components. */
+export async function serverPlatformClient() {
+  return createPlatformClient(await serverOptions());
 }
 
 /** Skills, sample replies and knowledge base calls from server components. */

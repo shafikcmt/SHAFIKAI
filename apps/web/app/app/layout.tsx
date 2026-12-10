@@ -24,7 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {brandName}
         </div>
         <nav aria-label="Main">
-          <Nav locale={locale} />
+          <Nav locale={locale} isStaff={Boolean(me.user.is_staff)} />
         </nav>
         <div className="mt-auto hidden flex-col gap-3 border-t border-line pt-4 md:flex">
           <div className="px-1 text-sm">

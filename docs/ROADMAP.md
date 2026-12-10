@@ -74,12 +74,13 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 ## M4 — Subscriptions (sandbox only)
 - [x] Plan + entitlements configurable in admin, BDT and USD prices (owner sets Starter/Pro limits and prices)
 - [x] Entitlements cover AI messages, voice minutes, mailboxes, AI drafts, skills and knowledge documents
-- [ ] Admin view: users, subscriptions, payments, usage and AI cost per user (no mail content visible)
+- [x] Admin view: users, subscriptions, payments, usage and AI cost per user (no mail content visible)
 - [x] Billing provider interface; SSLCOMMERZ sandbox + Paddle sandbox adapters
 - [x] Idempotent, signature-verified payment webhooks with replay protection
 - [x] Subscription states: trial, active, past_due (grace), canceled
 - [x] Append-only credit ledger; balance never negative (DB constraint + test)
-- [ ] `docs/COST_AND_PRICING.md` with measured cost per user and chosen prices
+- [x] `docs/COST_AND_PRICING.md`: how cost per user is measured (Admin overview)
+- [ ] Measured cost per user and chosen prices (needs real usage and the owner's decision)
 - [ ] `BILLING_MODE=live` only after owner approval
 
 ## M5 — Voice

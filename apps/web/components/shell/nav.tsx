@@ -18,11 +18,12 @@ const items: { key: MessageKey; href?: string }[] = [
   { key: "navSettings", href: "/app/settings" },
 ];
 
-export function Nav({ locale }: { locale: Locale }) {
+export function Nav({ locale, isStaff = false }: { locale: Locale; isStaff?: boolean }) {
   const pathname = usePathname();
+  const visible = isStaff ? [...items, { key: "navAdmin" as MessageKey, href: "/app/admin" }] : items;
   return (
     <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-col md:overflow-visible md:px-0">
-      {items.map((item) => {
+      {visible.map((item) => {
         const label = t(locale, item.key);
         if (!item.href) {
           return (
