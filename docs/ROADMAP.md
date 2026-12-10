@@ -23,14 +23,14 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] Dashboard shell (sidebar, settings page)
 
 ## M2 — Chat and model gateway
-- [ ] Create/list/delete conversations; messages persisted
-- [ ] SSE streaming with cancel; errors shown cleanly
-- [ ] LiteLLM adapter for at least one real provider, enabled only by env flag
-- [ ] BYOK: user saves an API key (encrypted), can test and delete it
-- [ ] Model registry + per-plan default model
-- [ ] Usage: reservation before call, settlement after, provider + model + tokens recorded
-- [ ] Daily/monthly limit blocks requests with a clear message (tested with MockProvider)
-- [ ] Markdown + code rendering sanitized (XSS test)
+- [x] Create/list/delete conversations; messages persisted
+- [x] SSE streaming with cancel; errors shown cleanly
+- [x] LiteLLM adapter for at least one real provider, enabled only by env flag
+- [x] BYOK: user saves an API key (encrypted), can test and delete it
+- [x] Model registry + per-plan default model
+- [x] Usage: reservation before call, settlement after, provider + model + tokens recorded
+- [x] Daily/monthly limit blocks requests with a clear message (tested with MockProvider)
+- [x] Markdown + code rendering sanitized (XSS test)
 
 ## M3 — Personal Agent
 - [ ] LangGraph runtime with Personal Agent; step and cost caps per run

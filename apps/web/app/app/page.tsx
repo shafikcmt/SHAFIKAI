@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 
+import { UsageCard } from "@/components/shell/usage-card";
 import { Card, CardTitle } from "@/components/ui/card";
 import { t } from "@/lib/i18n";
-import { cookieLocale, getMe } from "@/lib/server-api";
+import { cookieLocale, getMe, serverChatClient } from "@/lib/server-api";
 
 export default async function AppHome() {
   // Layout and page render in parallel, so the page checks the session too.
@@ -10,8 +11,8 @@ export default async function AppHome() {
   if (!me) redirect("/login");
   const locale = await cookieLocale();
   const workspace = me.workspaces[0];
+  const usage = workspace ? await (await serverChatClient()).usage(workspace.id) : null;
   const coming: { title: Parameters<typeof t>[1]; body: Parameters<typeof t>[1] }[] = [
-    { title: "comingChat", body: "comingChatBody" },
     { title: "comingPa", body: "comingPaBody" },
     { title: "comingMail", body: "comingMailBody" },
   ];
@@ -39,9 +40,10 @@ export default async function AppHome() {
           </dl>
         </Card>
       )}
+      {usage && <UsageCard locale={locale} usage={usage} />}
       <section>
         <h2 className="mb-3 text-lg font-semibold text-slate-900">{t(locale, "comingTitle")}</h2>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2">
           {coming.map((c) => (
             <Card key={c.title}>
               <CardTitle className="text-base">{t(locale, c.title)}</CardTitle>
