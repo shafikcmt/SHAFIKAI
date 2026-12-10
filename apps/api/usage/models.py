@@ -7,7 +7,7 @@ from workspaces.models import Workspace, WorkspaceScopedModel
 
 
 class Plan(models.Model):
-    """Usage limits per plan. Prices and subscriptions arrive with `billing` in M4.
+    """Usage limits and entitlements per plan. Prices and subscriptions live in `billing`.
 
     A limit of 0 means "no platform-paid usage allowed". Limits count only calls that run on the
     platform's own key; BYOK calls are recorded but do not use the plan allowance.
@@ -25,6 +25,14 @@ class Plan(models.Model):
     max_documents = models.PositiveIntegerField(
         default=5, help_text="Knowledge documents per workspace."
     )
+    # Entitlements enforced by later modules (G1 mail, M5 voice); stored here so plans are complete.
+    max_mailboxes = models.PositiveIntegerField(default=1)
+    monthly_voice_minutes = models.PositiveIntegerField(default=0)
+    monthly_ai_drafts = models.PositiveIntegerField(default=0)
+    is_public = models.BooleanField(
+        default=False, help_text="Shown on the plans page (only with an active price)."
+    )
+    sort_order = models.PositiveSmallIntegerField(default=0)
     is_default = models.BooleanField(
         default=False, help_text="Plan used by workspaces without an assigned plan."
     )

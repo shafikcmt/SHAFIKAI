@@ -3,6 +3,7 @@ import "server-only";
 import {
   ApiError,
   createAgentClient,
+  createBillingClient,
   createChatClient,
   createClient,
   createSkillsClient,
@@ -30,6 +31,11 @@ export async function serverClient() {
 /** Persona, approvals, memory and task calls from server components. */
 export async function serverAgentClient() {
   return createAgentClient(await serverOptions());
+}
+
+/** Plans, subscription and payments from server components. */
+export async function serverBillingClient() {
+  return createBillingClient(await serverOptions());
 }
 
 /** Skills, sample replies and knowledge base calls from server components. */
