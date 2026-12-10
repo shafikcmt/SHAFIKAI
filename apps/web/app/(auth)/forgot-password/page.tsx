@@ -15,7 +15,7 @@ export default async function ForgotPasswordPage() {
       title={t(locale, "forgotTitle")}
       subtitle={t(locale, "forgotSubtitle")}
       footer={
-        <Link href="/login" className="font-semibold text-indigo-700">
+        <Link href="/login" className="font-semibold text-accent-soft">
           {t(locale, "backToLogin")}
         </Link>
       }

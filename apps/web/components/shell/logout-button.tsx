@@ -20,7 +20,7 @@ export function LogoutButton({ label }: { label: string }) {
           router.refresh();
         }
       }}
-      className="w-full rounded-lg border border-slate-700 px-3 py-2 text-left text-sm text-slate-200 hover:bg-slate-800"
+      className="w-full rounded-lg border border-line-strong px-3 py-2 text-left text-sm text-fg-2 hover:bg-raised"
     >
       {label}
     </button>

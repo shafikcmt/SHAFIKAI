@@ -8,8 +8,9 @@ import { useSubmit } from "@/components/auth/use-submit";
 import { setLocaleCookie } from "@/components/language-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
-import { Field, FormAlert } from "@/components/ui/field";
+import { controlClass, Field, FormAlert } from "@/components/ui/field";
 import { t, type Locale } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 export function SettingsForm({ locale, me }: { locale: Locale; me: Me }) {
   const router = useRouter();
@@ -45,14 +46,14 @@ export function SettingsForm({ locale, me }: { locale: Locale; me: Me }) {
         <Field label={t(locale, "name")} name="name" defaultValue={me.user.name} required error={fieldErrors.name} />
         <Field label={t(locale, "email")} name="email" defaultValue={me.user.email} disabled />
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="language" className="text-sm font-medium text-slate-800">
+          <label htmlFor="language" className="text-sm font-medium text-fg">
             {t(locale, "language")}
           </label>
           <select
             id="language"
             name="language"
             defaultValue={me.user.language}
-            className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-base"
+            className={cn(controlClass, "h-11 px-3 text-base")}
           >
             <option value="en">English</option>
             <option value="bn">বাংলা</option>

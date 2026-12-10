@@ -19,7 +19,7 @@ export default async function LoginPage() {
       footer={
         <>
           {t(locale, "noAccount")}{" "}
-          <Link href="/signup" className="font-semibold text-indigo-700">
+          <Link href="/signup" className="font-semibold text-accent-soft">
             {t(locale, "signupTitle")}
           </Link>
         </>

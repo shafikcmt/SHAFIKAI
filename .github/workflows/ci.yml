@@ -81,6 +81,8 @@ jobs:
       DATABASE_URL: postgres://shafik_ai:ci-only-password@localhost:5432/shafik_ai
       REDIS_URL: redis://localhost:6379/0
       DJANGO_SETTINGS_MODULE: config.settings.dev
+      # The e2e suite signs up several users from one IP.
+      THROTTLE_SIGNUP: 100/min
       CI: "true"
     steps:
       - uses: actions/checkout@v4
@@ -96,6 +98,8 @@ jobs:
         run: |
           uv sync --frozen
           uv run python manage.py migrate --noinput
+          # Throwaway key for this CI run only, so BYOK save works in e2e.
+          export FIELD_ENCRYPTION_KEY="$(uv run python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
           nohup uv run python manage.py runserver 127.0.0.1:8000 > /tmp/api.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/health/ && break; sleep 1; done
       - run: npm ci

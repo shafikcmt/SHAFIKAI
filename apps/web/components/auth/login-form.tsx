@@ -39,7 +39,7 @@ export function LoginForm({ locale }: { locale: Locale }) {
         error={fieldErrors.password}
       />
       <div className="-mt-1 text-right text-sm">
-        <Link href="/forgot-password" className="font-medium text-indigo-700 hover:text-indigo-900">
+        <Link href="/forgot-password" className="font-medium text-accent-soft hover:text-fg-strong">
           {t(locale, "forgotPassword")}
         </Link>
       </div>

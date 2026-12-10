@@ -26,3 +26,4 @@ export async function getHealth(baseUrl: string, fetchImpl: FetchLike = fetch): 
 }
 
 export * from "./auth";
+export * from "./chat";

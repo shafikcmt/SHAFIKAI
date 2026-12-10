@@ -74,7 +74,7 @@ export interface ClientOptions {
   cookieHeader?: string;
 }
 
-async function request<T>(method: string, path: string, body: unknown, opts: ClientOptions): Promise<T> {
+export async function request<T>(method: string, path: string, body: unknown, opts: ClientOptions): Promise<T> {
   const fetchImpl = opts.fetchImpl ?? fetch;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";

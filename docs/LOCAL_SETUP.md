@@ -64,6 +64,18 @@ HttpOnly on the web origin and no CORS is needed. Unsafe requests send the `csrf
 - Login, signup and reset are rate limited per IP (`THROTTLE_LOGIN`, `THROTTLE_SIGNUP`,
   `THROTTLE_PASSWORD_RESET`); limits live in Redis.
 
+## Chat, usage limits and API keys (M2)
+- A fresh database already has the **Mock** model and a **Free** plan (20,000 tokens/day,
+  300,000/month). Change limits, add models, or assign a plan to a workspace in `/admin/`.
+- Chat runs on the mock model offline. Real models need `AI_ALLOW_LIVE_CALLS=true` plus either
+  a platform key in `.env` (only for models marked "allow platform key") or the user's own key.
+- Saving a user's own key (Settings → AI keys) needs `FIELD_ENCRYPTION_KEY` in `.env`:
+  `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
+  Changing this key later makes saved keys unreadable.
+- Replies stream as Server-Sent Events. Gunicorn uses threaded workers so a stream does not
+  block other requests; a reverse proxy in front must not buffer (`X-Accel-Buffering: no` is
+  sent).
+
 ## Useful endpoints (DEBUG only)
 
 `POST /api/dev/mock-completion/` with `{"prompt": "..."}` returns a deterministic MockProvider completion.
