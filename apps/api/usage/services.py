@@ -146,3 +146,10 @@ def settle(
             cost_micros=cost_micros,
             outcome=outcome,
         )
+
+
+def release(reservation: UsageReservation) -> None:
+    """Give back a reservation whose call never ran (e.g. cancelled before it started)."""
+    UsageReservation.objects.filter(pk=reservation.pk, status=UsageReservation.Status.OPEN).update(
+        status=UsageReservation.Status.RELEASED
+    )

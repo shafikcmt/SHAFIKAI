@@ -11,4 +11,7 @@ urlpatterns = [
     path("<uuid:workspace_id>/usage/", usage_summary, name="workspace-usage"),
     path("<uuid:workspace_id>/ai/", include("ai_gateway.urls")),
     path("<uuid:workspace_id>/conversations/", include("conversations.urls")),
+    path("<uuid:workspace_id>/", include("agents.urls")),
+    path("<uuid:workspace_id>/", include("memory.urls")),
+    path("<uuid:workspace_id>/", include("tasks.urls")),
 ]

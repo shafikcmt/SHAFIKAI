@@ -24,7 +24,7 @@ Modular Django monolith. No microservices unless an isolation boundary needs it.
 
 ## Hard rules
 1. Work on a feature branch per milestone (`feat/mN-short-name`). Never commit to `main`.
-2. Never merge, deploy, open a PR, or enable real payments without the owner's explicit OK.
+2. Never deploy or enable real payments without the owner's explicit OK. Standing OK from the owner (2026-12-10): push each milestone branch, open its PR and merge it into `main` yourself once CI is green; do not wait for the owner to merge.
 3. No secrets in git, logs, test fixtures, or the browser bundle. Use `.env` (gitignored); update `.env.example` with placeholders only.
 4. Django owns auth, permissions, tenant isolation, billing, and usage limits. The browser never talks to an AI provider directly and never sees provider keys.
 5. Every DB query on tenant data is scoped by workspace. Add a test proving cross-workspace access is denied for every new endpoint.

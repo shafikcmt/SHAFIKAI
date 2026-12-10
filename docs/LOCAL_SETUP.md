@@ -76,6 +76,14 @@ HttpOnly on the web origin and no CORS is needed. Unsafe requests send the `csrf
   block other requests; a reverse proxy in front must not buffer (`X-Accel-Buffering: no` is
   sent).
 
+## Personal Agent (M3)
+- Postgres needs the **pgvector** extension (the Docker image has it). Running Postgres
+  directly: install `postgresql-16-pgvector` and let the dev role create extensions
+  (`ALTER ROLE shafik_ai SUPERUSER;` on a dev machine only).
+- Reminders and the daily brief run from Celery beat (`beat` service in Docker Compose).
+- Offline testing with the mock model: put `[tool:NAME {"arg": "value"}]` in a chat message to
+  make it call a tool, e.g. `[tool:save_note {"title": "Test"}]`.
+
 ## Useful endpoints (DEBUG only)
 
 `POST /api/dev/mock-completion/` with `{"prompt": "..."}` returns a deterministic MockProvider completion.

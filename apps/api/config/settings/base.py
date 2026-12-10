@@ -47,6 +47,9 @@ INSTALLED_APPS = [
     "audit",
     "usage",
     "conversations",
+    "agents",
+    "memory",
+    "tasks",
 ]
 
 MIDDLEWARE = [
@@ -138,6 +141,16 @@ AI_DEFAULT_PROVIDER = env("AI_DEFAULT_PROVIDER", "mock")
 AI_ALLOW_LIVE_CALLS = env_bool("AI_ALLOW_LIVE_CALLS", False)
 FREELLMAPI_ENABLED = env_bool("FREELLMAPI_ENABLED", False)
 FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY")
+
+# Agent (M3): caps per run so one message cannot loop or overspend.
+AGENT_MAX_STEPS = int(env("AGENT_MAX_STEPS", "6"))
+AGENT_MAX_COST_MICROS = int(env("AGENT_MAX_COST_MICROS", "50000"))  # 0.05 USD
+WEB_SEARCH_BACKEND = env("WEB_SEARCH_BACKEND", "none")  # none | mock
+
+CELERY_BEAT_SCHEDULE = {
+    "deliver-due-reminders": {"task": "tasks.tasks.mark_due_reminders", "schedule": 60.0},
+    "daily-digests": {"task": "tasks.tasks.build_daily_digests", "schedule": 15 * 60.0},
+}
 
 LOGGING = {
     "version": 1,

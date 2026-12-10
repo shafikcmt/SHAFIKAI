@@ -5,13 +5,33 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Literal
 
-Role = Literal["system", "user", "assistant"]
+Role = Literal["system", "user", "assistant", "tool"]
+
+
+@dataclass(frozen=True)
+class ToolCall:
+    """A tool the model asked to run. `arguments` is already parsed JSON."""
+
+    id: str
+    name: str
+    arguments: dict
+
+
+@dataclass(frozen=True)
+class ToolSpec:
+    """A tool offered to the model (JSON-schema parameters, OpenAI style)."""
+
+    name: str
+    description: str
+    parameters: dict
 
 
 @dataclass(frozen=True)
 class Message:
     role: Role
     content: str
+    tool_calls: tuple[ToolCall, ...] = ()  # assistant turns that called tools
+    tool_call_id: str | None = None  # tool results answer this call
 
 
 @dataclass(frozen=True)
@@ -19,6 +39,7 @@ class CompletionRequest:
     model: str
     messages: tuple[Message, ...]
     max_tokens: int = 512
+    tools: tuple[ToolSpec, ...] = ()
     api_key: str | None = field(default=None, repr=False)  # BYOK key; never logged
 
 
@@ -29,6 +50,7 @@ class CompletionResult:
     content: str
     input_tokens: int
     output_tokens: int
+    tool_calls: tuple[ToolCall, ...] = ()
     metadata: dict[str, str] = field(default_factory=dict)
 
     @property

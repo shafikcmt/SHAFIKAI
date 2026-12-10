@@ -2,6 +2,7 @@
  * Chat, models, usage and BYOK key calls. Streaming replies arrive as Server-Sent Events from
  * POST /api/workspaces/{ws}/conversations/{id}/messages/.
  */
+import type { ToolStep } from "./agent";
 import { ApiError, readCookie, request, type ClientOptions } from "./auth";
 
 export type MessageStatus = "complete" | "streaming" | "error" | "cancelled";
@@ -14,6 +15,7 @@ export interface ChatMessage {
   error: string;
   model_key: string;
   created_at: string;
+  tool_log?: ToolStep[];
 }
 
 export interface Conversation {
@@ -59,8 +61,12 @@ export interface Credential {
 }
 
 export type StreamEvent =
-  | { event: "start"; data: { user_message: ChatMessage; assistant_message_id: string; model: string } }
+  | {
+      event: "start";
+      data: { user_message: ChatMessage; assistant_message_id: string; model: string; persona?: string };
+    }
   | { event: "delta"; data: { text: string } }
+  | { event: "tool"; data: ToolStep }
   | { event: "done"; data: { message: ChatMessage } }
   | { event: "error"; data: { detail: string; message: ChatMessage } };
 
