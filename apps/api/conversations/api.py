@@ -19,11 +19,13 @@ from agents.runtime import build_graph, stream_run
 from ai_gateway import services as gateway
 from ai_gateway.models import AIModel
 from ai_gateway.providers import Message as PromptMessage
+from skills.prompt import match_skill
 from usage.services import LimitExceeded
 from workspaces.models import Role
 from workspaces.permissions import require_membership
 
 from .models import Conversation, Message
+from .services import finish_run
 
 HISTORY_LIMIT = 20
 CANCEL_TTL = 600
@@ -41,9 +43,14 @@ class MessageSerializer(serializers.ModelSerializer):
             "model_key",
             "created_at",
             "tool_log",
+            "skill",
         ]
 
     tool_log = serializers.SerializerMethodField()
+    skill = serializers.SerializerMethodField()
+
+    def get_skill(self, obj: Message) -> str | None:
+        return (obj.agent_run.skill_name or None) if obj.agent_run_id else None
 
     def get_tool_log(self, obj: Message) -> list:
         return obj.agent_run.log if obj.agent_run_id else []
@@ -113,30 +120,6 @@ def conversation_detail(request: Request, workspace_id, conversation_id) -> Resp
     return Response(data)
 
 
-def _finish(run: AgentRun, reply: Message, state: dict, streamed: str) -> None:
-    status = state.get("status") or AgentRun.Status.ERROR
-    if status == AgentRun.Status.RUNNING:  # the client went away mid-run
-        status = AgentRun.Status.CANCELLED
-    if state.get("waiting") and status == AgentRun.Status.COMPLETE:
-        status = AgentRun.Status.WAITING
-    run.status = status
-    run.steps = state.get("steps", 0)
-    run.cost_micros = state.get("cost", 0)
-    run.tokens = state.get("tokens", 0)
-    run.stop_reason = (state.get("stop_reason") or "")[:200]
-    run.save()
-    reply.content = state.get("final") or streamed
-    if status == AgentRun.Status.ERROR:
-        reply.status, reply.error = Message.Status.ERROR, run.stop_reason or "The run failed."
-    elif status == AgentRun.Status.CANCELLED:
-        reply.status = Message.Status.CANCELLED
-    else:
-        reply.status = Message.Status.COMPLETE
-        if status == AgentRun.Status.STOPPED and not reply.content:
-            reply.content = run.stop_reason
-    reply.save(update_fields=["content", "status", "error", "updated_at"])
-
-
 def _sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
 
@@ -171,8 +154,12 @@ def send_message(request: Request, workspace_id, conversation_id):
             {"detail": "No AI model is set up yet.", "code": "model_unavailable"}, status=409
         )
     persona = agent_services.persona_for(workspace, request.user)
+    skill = match_skill(workspace, content)
+    tool_names = frozenset(skill.allowed_tools) if skill else None
     prompt = [
-        agent_services.system_prompt(persona=persona, user=request.user, query=content),
+        agent_services.system_prompt(
+            persona=persona, user=request.user, query=content, skill=skill
+        ),
         *_history(conversation),
         PromptMessage(role="user", content=content),
     ]
@@ -183,7 +170,7 @@ def send_message(request: Request, workspace_id, conversation_id):
             model=model,
             messages=tuple(prompt),
             purpose="agent",
-            tools=agent_tools.specs(),
+            tools=agent_tools.specs(tool_names),
         )
     except LimitExceeded as exc:
         return Response(
@@ -195,7 +182,12 @@ def send_message(request: Request, workspace_id, conversation_id):
     user_msg = Message.objects.create(
         workspace=workspace, conversation=conversation, role=Message.Role.USER, content=content
     )
-    run = AgentRun.objects.create(workspace=workspace, user=request.user, conversation=conversation)
+    run = AgentRun.objects.create(
+        workspace=workspace,
+        user=request.user,
+        conversation=conversation,
+        skill_name=skill.name if skill else "",
+    )
     reply = Message.objects.create(
         workspace=workspace,
         conversation=conversation,
@@ -218,6 +210,7 @@ def send_message(request: Request, workspace_id, conversation_id):
         run=run,
         first_call=first_call,
         is_cancelled=is_cancelled,
+        tool_names=tool_names,
     )
 
     def events() -> Iterator[str]:
@@ -228,6 +221,7 @@ def send_message(request: Request, workspace_id, conversation_id):
                 "assistant_message_id": str(reply.pk),
                 "model": model.key,
                 "persona": persona.name,
+                "skill": skill.name if skill else None,
             },
         )
         state: dict = {"status": AgentRun.Status.ERROR, "final": "", "stop_reason": ""}
@@ -242,7 +236,7 @@ def send_message(request: Request, workspace_id, conversation_id):
                 else:
                     yield _sse("tool", {k: v for k, v in item.items() if k != "type"})
         finally:
-            _finish(run, reply, state, "".join(streamed))
+            finish_run(run, reply, state, "".join(streamed))
             cache.delete(_cancel_key(reply.pk))
         if reply.status == Message.Status.ERROR:
             yield _sse("error", {"detail": reply.error, "message": MessageSerializer(reply).data})

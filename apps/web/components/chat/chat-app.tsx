@@ -87,6 +87,7 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
           error: "",
           model_key: e.data.model,
           created_at: new Date().toISOString(),
+          skill: e.data.skill ?? null,
         },
       ]);
     } else if (e.event === "delta") {
@@ -233,6 +234,11 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
                     <p className="whitespace-pre-wrap text-[15px]">{m.content}</p>
                   ) : (
                     <>
+                      {m.skill && (
+                        <p className="mb-2 text-xs text-accent-soft">
+                          {t(locale, "usingSkill")}: {m.skill}
+                        </p>
+                      )}
                       <ToolSteps locale={locale} workspaceId={workspaceId} steps={m.tool_log ?? []} />
                       {m.content && <Markdown text={m.content} />}
                       {m.status === "streaming" && (

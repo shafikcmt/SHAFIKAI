@@ -153,3 +153,21 @@ def release(reservation: UsageReservation) -> None:
     UsageReservation.objects.filter(pk=reservation.pk, status=UsageReservation.Status.OPEN).update(
         status=UsageReservation.Status.RELEASED
     )
+
+
+class PlanLimitReached(Exception):
+    """A count limit of the plan (skills, documents) is reached. The message is user-facing."""
+
+
+def check_count_limit(workspace: Workspace, *, field: str, current: int, label: str) -> None:
+    """Raise when adding one more item would pass the plan's limit.
+
+    Call inside a transaction that locks the workspace row, so two uploads at once cannot both
+    slip under the limit.
+    """
+    plan = plan_for(workspace)
+    limit = getattr(plan, field, 0) if plan else 0
+    if current >= limit:
+        raise PlanLimitReached(
+            f"Your plan allows {limit} {label}. Remove one or upgrade your plan to add more."
+        )

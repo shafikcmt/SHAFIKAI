@@ -21,6 +21,10 @@ class Plan(models.Model):
     default_model = models.ForeignKey(
         "ai_gateway.AIModel", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    max_skills = models.PositiveIntegerField(default=3, help_text="Custom skills per workspace.")
+    max_documents = models.PositiveIntegerField(
+        default=5, help_text="Knowledge documents per workspace."
+    )
     is_default = models.BooleanField(
         default=False, help_text="Plan used by workspaces without an assigned plan."
     )

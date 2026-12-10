@@ -60,14 +60,22 @@ def build_graph(
     workspace: Workspace,
     user,
     model: AIModel,
-    run: AgentRun,
+    run: AgentRun | None,
     first_call: gateway.PreparedCall | None,
     is_cancelled: Callable[[], bool],
+    tool_names: frozenset[str] | None = None,
+    dry_run: bool = False,
+    log: list | None = None,
+    purpose: str = "agent",
 ):
+    """`tool_names` limits the tools (a skill's allowed tools). `dry_run` is a skill test run:
+    read tools run, every other tool only reports what it would ask the user to approve."""
     max_steps = settings.AGENT_MAX_STEPS
     max_cost = settings.AGENT_MAX_COST_MICROS
     ctx = ToolContext(workspace=workspace, user=user)
     first = {"call": first_call}
+    tool_specs = specs(tool_names)
+    entries = run.log if run is not None else (log if log is not None else [])
 
     def agent(state: AgentState) -> dict:
         write = get_stream_writer()
@@ -89,8 +97,8 @@ def build_graph(
                 user=user,
                 model=model,
                 messages=tuple(state["messages"]),
-                purpose="agent",
-                tools=specs(),
+                purpose=purpose,
+                tools=tool_specs,
             )
         except (LimitExceeded, gateway.RouteError) as exc:
             return _stop(str(exc))
@@ -128,11 +136,18 @@ def build_graph(
             try:
                 if tool is None:
                     raise ToolError(f"There is no tool called '{call.name}'.")
+                if tool_names is not None and tool.name not in tool_names:
+                    raise ToolError(f"The tool '{call.name}' is not allowed here.")
                 args, summary = tool.validate(call.arguments)
                 entry.update(risk=tool.risk, summary=summary)
                 if tool.risk == READ:
                     result = tool.execute(ctx, args)
                     entry["status"] = "done"
+                elif dry_run:
+                    entry["status"] = "would_ask_approval"
+                    result = (
+                        f"Test run: would ask the user to approve: {summary}. Nothing was done."
+                    )
                 else:
                     approval = Approval.objects.create(
                         workspace=workspace,
@@ -152,7 +167,7 @@ def build_graph(
                 result = f"Tool error: {exc}"
                 entry["status"] = "error"
             entry["result"] = result
-            run.log.append(entry)
+            entries.append(entry)
             write({"type": "tool", **entry})
             messages.append(Message(role="tool", content=result, tool_call_id=call.id))
         return {"messages": messages, "pending": [], "waiting": waiting}

@@ -16,6 +16,8 @@ export interface ChatMessage {
   model_key: string;
   created_at: string;
   tool_log?: ToolStep[];
+  /** Name of the skill the assistant used for this reply, if any. */
+  skill?: string | null;
 }
 
 export interface Conversation {
@@ -63,7 +65,7 @@ export interface Credential {
 export type StreamEvent =
   | {
       event: "start";
-      data: { user_message: ChatMessage; assistant_message_id: string; model: string; persona?: string };
+      data: { user_message: ChatMessage; assistant_message_id: string; model: string; persona?: string; skill?: string | null };
     }
   | { event: "delta"; data: { text: string } }
   | { event: "tool"; data: ToolStep }

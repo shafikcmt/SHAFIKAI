@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from ai_gateway.providers import ToolSpec
+from knowledge import services as knowledge
 from memory import services as memory
 from memory.models import Note
 from search import backends as web
@@ -86,6 +87,18 @@ def _notes_execute(ctx: ToolContext, args: dict) -> str:
     if not notes:
         return "No matching notes."
     return "\n".join(f"- {n.title}: {n.body[:200]}" for n in notes)
+
+
+def _knowledge_validate(args: dict) -> tuple[dict, str]:
+    query = _text(args, "query", 200)
+    return {"query": query}, f"Search your documents for “{query}”"
+
+
+def _knowledge_execute(ctx: ToolContext, args: dict) -> str:
+    chunks = knowledge.search(workspace=ctx.workspace, query=args["query"])
+    if not chunks:
+        return "Nothing relevant was found in the uploaded documents."
+    return "\n\n".join(f"[{c.document.title}]\n{c.text[:1200]}" for c in chunks)
 
 
 def _reminders_validate(args: dict) -> tuple[dict, str]:
@@ -166,6 +179,14 @@ TOOLS: dict[str, Tool] = {
             _notes_execute,
         ),
         Tool(
+            "search_knowledge",
+            "Search the workspace's uploaded documents (PDF, Word, Excel, text).",
+            _obj({"query": {"type": "string"}}, ["query"]),
+            READ,
+            _knowledge_validate,
+            _knowledge_execute,
+        ),
+        Tool(
             "list_reminders",
             "List the user's upcoming reminders.",
             _obj({}, []),
@@ -201,5 +222,6 @@ TOOLS: dict[str, Tool] = {
 }
 
 
-def specs() -> tuple[ToolSpec, ...]:
-    return tuple(t.spec for t in TOOLS.values())
+def specs(names: frozenset[str] | None = None) -> tuple[ToolSpec, ...]:
+    """All tool specs, or only the named ones (a skill's allowed tools)."""
+    return tuple(t.spec for t in TOOLS.values() if names is None or t.name in names)

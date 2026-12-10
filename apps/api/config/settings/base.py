@@ -51,6 +51,8 @@ INSTALLED_APPS = [
     "memory",
     "tasks",
     "search",
+    "knowledge",
+    "skills",
 ]
 
 MIDDLEWARE = [
@@ -153,9 +155,13 @@ TAVILY_API_KEY = env("TAVILY_API_KEY")
 SEARXNG_URL = env("SEARXNG_URL")
 WEB_SEARCH_DAILY_LIMIT = int(env("WEB_SEARCH_DAILY_LIMIT", "30"))  # per workspace
 
+# Knowledge base (M3b): upload limit per file. Only extracted text is stored.
+KNOWLEDGE_MAX_UPLOAD_MB = int(env("KNOWLEDGE_MAX_UPLOAD_MB", "5"))
+
 CELERY_BEAT_SCHEDULE = {
     "deliver-due-reminders": {"task": "tasks.tasks.mark_due_reminders", "schedule": 60.0},
     "daily-digests": {"task": "tasks.tasks.build_daily_digests", "schedule": 15 * 60.0},
+    "scheduled-skills": {"task": "skills.tasks.run_scheduled_skills", "schedule": 15 * 60.0},
 }
 
 LOGGING = {
