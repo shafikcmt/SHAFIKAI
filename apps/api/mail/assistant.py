@@ -25,7 +25,8 @@ from usage import services as usage
 from usage.models import UsageEvent
 from workspaces.models import Workspace
 
-from . import google
+from . import services as mail_services
+from .errors import MailProviderError, NeedsReconnect
 from .models import Mailbox, MailDraft, MailMessage
 
 SUMMARY_PURPOSE = "mail_summary"
@@ -258,9 +259,10 @@ def send(
         draft.status = MailDraft.Status.SENDING
         draft.save(update_fields=["to", "cc", "subject", "body", "status", "updated_at"])
     try:
-        draft.provider_id = google.send_raw(draft.mailbox, _mime(draft), draft.thread_id)
-    except google.GoogleError as exc:
-        if isinstance(exc, google.NeedsReconnect):
+        client = mail_services.client_for(draft.mailbox.provider)
+        draft.provider_id = client.send_raw(draft.mailbox, _mime(draft), draft.thread_id)
+    except MailProviderError as exc:
+        if isinstance(exc, NeedsReconnect):
             Mailbox.objects.filter(pk=draft.mailbox_id).update(
                 status=Mailbox.Status.NEEDS_RECONNECT, last_error=str(exc)[:200]
             )

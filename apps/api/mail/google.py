@@ -16,6 +16,8 @@ from django.utils import timezone
 
 from ai_gateway.crypto import decrypt, encrypt
 
+from .errors import MailProviderError, NeedsReconnect
+
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"  # noqa: S105 (a URL, not a secret)
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
@@ -27,12 +29,8 @@ SCOPES = [
 TIMEOUT = httpx.Timeout(20.0, connect=5.0)
 
 
-class GoogleError(Exception):
-    """Google refused or failed. The message is safe to show to the user."""
-
-
-class NeedsReconnect(GoogleError):
-    """The refresh token no longer works (revoked or expired)."""
+# Kept as names so callers can say `google.GoogleError`; they are the shared mail errors.
+GoogleError = MailProviderError
 
 
 def http_client() -> httpx.Client:

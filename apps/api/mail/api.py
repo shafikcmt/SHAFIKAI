@@ -12,7 +12,8 @@ from rest_framework.response import Response
 from usage.services import PlanLimitReached
 from workspaces.permissions import require_membership, require_writer
 
-from . import assistant, google, importance, services, tasks
+from . import assistant, importance, services, tasks
+from .errors import MailProviderError
 from .models import Mailbox, MailDraft, MailMessage
 
 PAGE = 50
@@ -124,7 +125,12 @@ def mailbox_list(request: Request, workspace_id) -> Response:
     boxes = services.mailboxes_for(membership.workspace, request.user)
     return Response(
         {
-            "configured": google.configured(),
+            # Kept for older clients: true when Gmail can be connected.
+            "configured": services.client_for(Mailbox.Provider.GMAIL).configured(),
+            "providers": {
+                provider: services.client_for(provider).configured()
+                for provider in services.PROVIDERS
+            },
             "mailboxes": MailboxSerializer(boxes, many=True).data,
             "ai": assistant.ai_status(membership.workspace),
         }
@@ -134,8 +140,9 @@ def mailbox_list(request: Request, workspace_id) -> Response:
 @api_view(["POST"])
 def connect(request: Request, workspace_id) -> Response:
     membership = require_writer(request, workspace_id)
+    provider = str(request.data.get("provider") or Mailbox.Provider.GMAIL)
     try:
-        url = services.start_connect(request, membership.workspace)
+        url = services.start_connect(request, membership.workspace, provider)
     except services.ConnectError as exc:
         return Response({"detail": str(exc), "code": "mail_unavailable"}, status=409)
     except PlanLimitReached as exc:
@@ -143,9 +150,8 @@ def connect(request: Request, workspace_id) -> Response:
     return Response({"url": url})
 
 
-@api_view(["GET"])
-def google_callback(request: Request):
-    """Google sends the browser back here. Always ends on the Mail page with a short result."""
+def _callback(request: Request, provider: str):
+    """The provider sends the browser back here. Always ends on the Mail page with a result."""
     params = request.query_params
     outcome: dict[str, str] = {}
     if params.get("error"):
@@ -154,13 +160,26 @@ def google_callback(request: Request):
     else:
         try:
             mailbox = services.finish_connect(
-                request, state=str(params.get("state", "")), code=str(params.get("code", ""))
+                request,
+                provider=provider,
+                state=str(params.get("state", "")),
+                code=str(params.get("code", "")),
             )
             tasks.sync_one_mailbox.delay(str(mailbox.pk))
             outcome["mail"] = "connected"
-        except (services.ConnectError, google.GoogleError, PlanLimitReached) as exc:
+        except (services.ConnectError, MailProviderError, PlanLimitReached) as exc:
             outcome = {"mail": "error", "reason": str(exc)[:200]}
     return HttpResponseRedirect(f"{settings.WEB_ORIGIN.rstrip('/')}/app/mail?{urlencode(outcome)}")
+
+
+@api_view(["GET"])
+def google_callback(request: Request):
+    return _callback(request, Mailbox.Provider.GMAIL)
+
+
+@api_view(["GET"])
+def microsoft_callback(request: Request):
+    return _callback(request, Mailbox.Provider.OUTLOOK)
 
 
 @api_view(["DELETE"])

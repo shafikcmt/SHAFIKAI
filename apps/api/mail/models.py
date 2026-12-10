@@ -14,6 +14,7 @@ from workspaces.models import WorkspaceScopedModel
 class Mailbox(WorkspaceScopedModel):
     class Provider(models.TextChoices):
         GMAIL = "gmail", "Gmail / Google Workspace"
+        OUTLOOK = "outlook", "Outlook / Microsoft 365"
 
     class Status(models.TextChoices):
         ACTIVE = "active", "Connected"
@@ -28,6 +29,9 @@ class Mailbox(WorkspaceScopedModel):
     scopes = models.CharField(max_length=500, blank=True)
     status = models.CharField(max_length=24, choices=Status.choices, default=Status.ACTIVE)
     history_id = models.CharField(max_length=32, blank=True, help_text="Gmail sync cursor.")
+    sync_cursor = models.TextField(
+        blank=True, help_text="Provider sync link (Microsoft Graph delta link)."
+    )
     last_synced_at = models.DateTimeField(null=True, blank=True)
     last_error = models.CharField(max_length=200, blank=True)
 
@@ -41,8 +45,8 @@ class Mailbox(WorkspaceScopedModel):
 
 class MailMessage(WorkspaceScopedModel):
     mailbox = models.ForeignKey(Mailbox, on_delete=models.CASCADE, related_name="messages")
-    provider_id = models.CharField(max_length=64)
-    thread_id = models.CharField(max_length=64, blank=True)
+    provider_id = models.CharField(max_length=255)
+    thread_id = models.CharField(max_length=255, blank=True)
     rfc_message_id = models.CharField(max_length=500, blank=True, help_text="For replies.")
     from_name = models.CharField(max_length=200, blank=True)
     from_email = models.CharField(max_length=320, blank=True)
@@ -80,7 +84,7 @@ class MailDraft(WorkspaceScopedModel):
     reply_to = models.ForeignKey(
         MailMessage, null=True, blank=True, on_delete=models.SET_NULL, related_name="drafts"
     )
-    thread_id = models.CharField(max_length=64, blank=True)
+    thread_id = models.CharField(max_length=255, blank=True)
     in_reply_to = models.CharField(max_length=500, blank=True)
     to = models.TextField(blank=True)
     cc = models.TextField(blank=True)
@@ -89,7 +93,7 @@ class MailDraft(WorkspaceScopedModel):
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.DRAFT)
     ai_written = models.BooleanField(default=False)
     sent_at = models.DateTimeField(null=True, blank=True)
-    provider_id = models.CharField(max_length=64, blank=True)
+    provider_id = models.CharField(max_length=255, blank=True)
     last_error = models.CharField(max_length=200, blank=True)
 
     class Meta:
