@@ -20,7 +20,7 @@
 ```
 apps/web            Next.js app (App Router, TS, Tailwind, shadcn/ui)
 apps/api            Django project (config/ + domain apps)
-apps/desktop        Tauri 2 client (placeholder until M7)
+apps/desktop        Tauri 2 thin client (M7, see docs/DESKTOP.md)
 packages/api-client Typed client generated from the OpenAPI schema
 packages/shared-types
 infra/              docker-compose.yml, Dockerfiles

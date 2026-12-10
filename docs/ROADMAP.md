@@ -99,9 +99,9 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [ ] Transactional email (Resend/SMTP) for signup, receipts, digest
 
 ## M7 — Windows desktop (Tauri)
-- [ ] Packaging proof of concept (signed installer plan documented)
-- [x] Login via browser handoff (device code, RFC 8628); uses cloud API only — API + web side done, app side next
-- [ ] Global hotkey, floating bar, push-to-talk
+- [x] Packaging proof of concept (signed installer plan documented in docs/DESKTOP.md; unsigned NSIS/MSI build on demand)
+- [x] Login via browser handoff (device code, RFC 8628); uses cloud API only
+- [x] Global hotkey (Ctrl+Shift+Space), floating bar, push-to-talk, approvals in the bar
 - [ ] Allowlisted local actions (open app, media control) each behind user permission
 - [ ] User-chosen folder access (read-only by default): explain a file, attach it to a drafted mail; send/delete/move always need approval
 - [x] Device activation + revoke; plan device limit
