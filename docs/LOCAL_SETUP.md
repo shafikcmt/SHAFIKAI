@@ -51,6 +51,19 @@ npm run web:lint && npm run web:typecheck && npm run web:test
 cd apps/web && npm run build && npx playwright test
 ```
 
+## How the web app talks to the API (M1)
+
+The browser only calls same-origin `/api/...`; Next.js rewrites those requests to Django
+(`API_INTERNAL_URL`, default `http://localhost:8000`, set at build time). The session cookie stays
+HttpOnly on the web origin and no CORS is needed. Unsafe requests send the `csrftoken` cookie as
+`X-CSRFToken`; add the web origin to `CSRF_TRUSTED_ORIGINS` (dev settings already trust
+`http://localhost:3000` and `http://127.0.0.1:3000`).
+
+- Sign up: http://localhost:3000/signup → dashboard at `/app`, settings at `/app/settings`
+- Password reset emails print to the API console in dev (`EMAIL_BACKEND` console backend).
+- Login, signup and reset are rate limited per IP (`THROTTLE_LOGIN`, `THROTTLE_SIGNUP`,
+  `THROTTLE_PASSWORD_RESET`); limits live in Redis.
+
 ## Useful endpoints (DEBUG only)
 
 `POST /api/dev/mock-completion/` with `{"prompt": "..."}` returns a deterministic MockProvider completion.

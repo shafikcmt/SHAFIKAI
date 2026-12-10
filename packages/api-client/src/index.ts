@@ -24,3 +24,5 @@ export async function getHealth(baseUrl: string, fetchImpl: FetchLike = fetch): 
     return { reachable: false, error: err instanceof Error ? err.message : "Network error" };
   }
 }
+
+export * from "./auth";

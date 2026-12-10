@@ -10,6 +10,9 @@ FROM node:22-alpine AS build
 WORKDIR /repo
 COPY --from=deps /repo/node_modules ./node_modules
 COPY . .
+# Rewrites (/api -> Django) are resolved at build time.
+ARG API_INTERNAL_URL=http://api:8000
+ENV API_INTERNAL_URL=$API_INTERNAL_URL
 RUN npm run build -w apps/web
 
 FROM node:22-alpine AS run

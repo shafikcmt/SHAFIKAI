@@ -1,13 +1,16 @@
 import { getHealth } from "@shafik/api-client";
+import Link from "next/link";
 
 import { HealthStatus } from "@/components/health-status";
 import { apiBaseUrl, brandName } from "@/lib/config";
 import { t } from "@/lib/i18n";
+import { cookieLocale } from "@/lib/server-api";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const result = await getHealth(apiBaseUrl());
+  const locale = await cookieLocale();
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-6 p-6">
       <div className="text-center">
@@ -15,6 +18,14 @@ export default async function Home() {
         <p className="mt-2 text-slate-600">
           {t("en", "tagline")} · {t("bn", "tagline")}
         </p>
+      </div>
+      <div className="flex gap-3">
+        <Link href="/signup" className="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
+          {t(locale, "signupButton")}
+        </Link>
+        <Link href="/login" className="rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-900">
+          {t(locale, "loginButton")}
+        </Link>
       </div>
       <HealthStatus result={result} />
     </main>

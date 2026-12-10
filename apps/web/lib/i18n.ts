@@ -1,31 +1,146 @@
 /**
- * Minimal message catalogue for M0. Every user-facing string lives here, keyed by locale,
- * so Bangla and English can be switched without touching components.
+ * Message catalogue. Every user-facing string lives here, keyed by locale, so Bangla and
+ * English switch without touching components. Missing Bangla keys fall back to English.
  */
 export const locales = ["en", "bn"] as const;
 export type Locale = (typeof locales)[number];
 
-const messages = {
-  en: {
-    tagline: "Your personal AI assistant",
-    systemStatus: "System status",
-    api: "API",
-    database: "Database",
-    cache: "Cache",
-    unreachable: "unreachable",
-  },
-  bn: {
-    tagline: "আপনার ব্যক্তিগত AI সহকারী",
-    systemStatus: "সিস্টেমের অবস্থা",
-    api: "API",
-    database: "ডাটাবেস",
-    cache: "ক্যাশ",
-    unreachable: "সংযোগ নেই",
-  },
-} satisfies Record<Locale, Record<string, string>>;
+const en = {
+  tagline: "Your personal AI assistant",
+  systemStatus: "System status",
+  api: "API",
+  database: "Database",
+  cache: "Cache",
+  unreachable: "unreachable",
+  // auth
+  loginTitle: "Log in",
+  loginSubtitle: "Welcome back. Your assistant is waiting.",
+  signupTitle: "Create your account",
+  signupSubtitle: "Free plan. No card needed.",
+  name: "Your name",
+  email: "Email",
+  password: "Password",
+  newPassword: "New password",
+  passwordHint: "At least 8 characters. Avoid common passwords.",
+  loginButton: "Log in",
+  signupButton: "Create account",
+  noAccount: "New here?",
+  haveAccount: "Already have an account?",
+  forgotPassword: "Forgot password?",
+  forgotTitle: "Reset your password",
+  forgotSubtitle: "We will email you a link to set a new password.",
+  sendLink: "Send reset link",
+  backToLogin: "Back to log in",
+  resetTitle: "Set a new password",
+  savePassword: "Save password",
+  invalidLink: "This reset link is incomplete. Ask for a new one.",
+  working: "Please wait…",
+  genericError: "Something went wrong. Please try again.",
+  // app shell
+  navHome: "PA home",
+  navMail: "Mail",
+  navCalendar: "Calendar",
+  navTasks: "Tasks & reminders",
+  navSkills: "Skills",
+  navBilling: "Plan & billing",
+  navSettings: "Settings",
+  soon: "Soon",
+  logout: "Log out",
+  greeting: "Hello",
+  homeIntro: "Your account and workspace are ready. Assistant features arrive milestone by milestone.",
+  workspace: "Workspace",
+  role: "Your role",
+  role_owner: "Owner",
+  role_admin: "Admin",
+  role_member: "Member",
+  role_viewer: "Viewer",
+  comingTitle: "Coming next",
+  comingChat: "Chat with your assistant",
+  comingChatBody: "Talk to the AI with usage limits per plan.",
+  comingPa: "Personal assistant",
+  comingPaBody: "Give it a name, memory, tasks and reminders, and a daily brief.",
+  comingMail: "Mail",
+  comingMailBody: "Gmail, Outlook and office mail: summaries, important mail and drafts you approve.",
+  // settings
+  settingsTitle: "Settings",
+  profile: "Profile",
+  language: "Language",
+  save: "Save changes",
+  saved: "Saved",
+  workspaceName: "Workspace name",
+  onlyOwners: "Only owners and admins can rename the workspace.",
+} as const;
 
-export type MessageKey = keyof (typeof messages)["en"];
+export type MessageKey = keyof typeof en;
+
+const bn: Partial<Record<MessageKey, string>> = {
+  tagline: "আপনার ব্যক্তিগত AI সহকারী",
+  systemStatus: "সিস্টেমের অবস্থা",
+  database: "ডাটাবেস",
+  cache: "ক্যাশ",
+  unreachable: "সংযোগ নেই",
+  loginTitle: "লগ ইন",
+  loginSubtitle: "আবার স্বাগতম। আপনার সহকারী অপেক্ষা করছে।",
+  signupTitle: "অ্যাকাউন্ট খুলুন",
+  signupSubtitle: "ফ্রি প্ল্যান। কোনো কার্ড লাগবে না।",
+  name: "আপনার নাম",
+  email: "ইমেইল",
+  password: "পাসওয়ার্ড",
+  newPassword: "নতুন পাসওয়ার্ড",
+  passwordHint: "কমপক্ষে ৮ অক্ষর। সহজ পাসওয়ার্ড দেবেন না।",
+  loginButton: "লগ ইন",
+  signupButton: "অ্যাকাউন্ট খুলুন",
+  noAccount: "নতুন?",
+  haveAccount: "আগে থেকেই অ্যাকাউন্ট আছে?",
+  forgotPassword: "পাসওয়ার্ড ভুলে গেছেন?",
+  forgotTitle: "পাসওয়ার্ড রিসেট",
+  forgotSubtitle: "নতুন পাসওয়ার্ড দেওয়ার লিংক ইমেইলে পাঠাব।",
+  sendLink: "রিসেট লিংক পাঠান",
+  backToLogin: "লগ ইনে ফিরে যান",
+  resetTitle: "নতুন পাসওয়ার্ড দিন",
+  savePassword: "পাসওয়ার্ড সেভ করুন",
+  invalidLink: "লিংকটি অসম্পূর্ণ। নতুন লিংক চান।",
+  working: "একটু অপেক্ষা করুন…",
+  genericError: "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+  navHome: "PA হোম",
+  navMail: "মেইল",
+  navCalendar: "ক্যালেন্ডার",
+  navTasks: "কাজ ও রিমাইন্ডার",
+  navSkills: "স্কিল",
+  navBilling: "প্ল্যান ও বিলিং",
+  navSettings: "সেটিংস",
+  soon: "শীঘ্রই",
+  logout: "লগ আউট",
+  greeting: "হ্যালো",
+  homeIntro: "আপনার অ্যাকাউন্ট আর ওয়ার্কস্পেস তৈরি। সহকারীর ফিচারগুলো ধাপে ধাপে আসছে।",
+  workspace: "ওয়ার্কস্পেস",
+  role: "আপনার ভূমিকা",
+  role_owner: "মালিক",
+  role_admin: "অ্যাডমিন",
+  role_member: "সদস্য",
+  role_viewer: "দর্শক",
+  comingTitle: "পরের ধাপে যা আসছে",
+  comingChat: "সহকারীর সাথে চ্যাট",
+  comingChatBody: "প্ল্যান অনুযায়ী usage limit সহ AI-এর সাথে কথা বলুন।",
+  comingPa: "ব্যক্তিগত সহকারী",
+  comingPaBody: "নাম, মেমোরি, কাজ, রিমাইন্ডার আর প্রতিদিনের brief।",
+  comingMail: "মেইল",
+  comingMailBody: "Gmail, Outlook আর অফিস মেইল: সারাংশ, জরুরি মেইল আর আপনার approve করা draft।",
+  settingsTitle: "সেটিংস",
+  profile: "প্রোফাইল",
+  language: "ভাষা",
+  save: "সেভ করুন",
+  saved: "সেভ হয়েছে",
+  workspaceName: "ওয়ার্কস্পেসের নাম",
+  onlyOwners: "শুধু owner বা admin নাম বদলাতে পারবেন।",
+};
 
 export function t(locale: Locale, key: MessageKey): string {
-  return messages[locale][key];
+  return (locale === "bn" ? bn[key] : undefined) ?? en[key];
 }
+
+export function isLocale(value: string | undefined): value is Locale {
+  return value === "en" || value === "bn";
+}
+
+export const LOCALE_COOKIE = "lang";
