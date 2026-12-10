@@ -18,6 +18,7 @@ import { controlClass, FormAlert } from "@/components/ui/field";
 import { t, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+import { ImapForm } from "./imap-form";
 import { InboxSummary } from "./inbox-summary";
 import { ReplyComposer } from "./reply-composer";
 
@@ -51,7 +52,8 @@ export function MailApp({
   reason: string;
 }) {
   const [mailboxes, setMailboxes] = useState(initialMailboxes);
-  const anyProvider = providers.gmail || providers.outlook;
+  const anyProvider = providers.gmail || providers.outlook || providers.imap;
+  const [imapOpen, setImapOpen] = useState(false);
   const [messages, setMessages] = useState(initialMessages);
   const [open, setOpen] = useState<MailDetail | null>(null);
   const [query, setQuery] = useState("");
@@ -113,9 +115,26 @@ export function MailApp({
                     {t(locale, p === "gmail" ? "connectGmail" : "connectOutlook")}
                   </Button>
                 ))}
+              {providers.imap && (
+                <Button variant="outline" disabled={busy} aria-expanded={imapOpen} onClick={() => setImapOpen((o) => !o)}>
+                  {t(locale, "connectOther")}
+                </Button>
+              )}
             </div>
           )}
         </div>
+        {imapOpen && (
+          <ImapForm
+            locale={locale}
+            workspaceId={workspaceId}
+            onCancel={() => setImapOpen(false)}
+            onConnected={(box) => {
+              setMailboxes((list) => [box, ...list.filter((x) => x.id !== box.id)]);
+              setImapOpen(false);
+              setNotice(t(locale, "mail_connected"));
+            }}
+          />
+        )}
         {!anyProvider && <p className="text-sm text-muted">{t(locale, "mailNotConfigured")}</p>}
         {providers.gmail && <p className="text-xs text-muted">{t(locale, "googleTesting")}</p>}
         {mailboxes.length === 0 ? (
@@ -127,7 +146,7 @@ export function MailApp({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate font-medium text-fg-strong">{box.email}</span>
-                    <Badge>{box.provider === "outlook" ? "Outlook" : "Gmail"}</Badge>
+                    <Badge>{{ gmail: "Gmail", outlook: "Outlook", imap: "IMAP" }[box.provider]}</Badge>
                     <Badge tone={box.status === "active" ? "ok" : "error"}>
                       {t(locale, box.status === "active" ? "connected" : "needsReconnect")}
                     </Badge>

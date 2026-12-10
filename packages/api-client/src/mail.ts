@@ -1,7 +1,7 @@
 /** Connected mailboxes and synced mail. Mail is private to the user who connected it. */
 import { request, type ClientOptions } from "./auth";
 
-export type MailProvider = "gmail" | "outlook";
+export type MailProvider = "gmail" | "outlook" | "imap";
 
 export interface Mailbox {
   id: string;
@@ -52,6 +52,22 @@ export interface MailDraft {
 }
 
 /** Mail AI allowance this month, and whether the plan's model may read mail at all. */
+export interface ImapSettings {
+  imap_host: string;
+  imap_port: number;
+  smtp_host: string;
+  smtp_port: number;
+}
+
+export interface ImapInput {
+  email: string;
+  password: string;
+  username?: string;
+  imap_host?: string;
+  smtp_host?: string;
+  smtp_port?: number;
+}
+
 export interface MailAiStatus {
   private_model_ok: boolean;
   summaries_used: number;
@@ -87,6 +103,15 @@ export function createMailClient(opts: ClientOptions = {}) {
       }>("GET", `${base(wsId)}/mailboxes/`, undefined, opts),
     connect: (wsId: string, provider: MailProvider = "gmail") =>
       request<{ url: string }>("POST", `${base(wsId)}/connect/`, { provider }, opts),
+    connectImap: (wsId: string, input: ImapInput) =>
+      request<Mailbox>("POST", `${base(wsId)}/imap/`, input, opts),
+    guessImap: (wsId: string, email: string) =>
+      request<{ settings: ImapSettings | null }>(
+        "GET",
+        `${base(wsId)}/imap/guess/?${new URLSearchParams({ email })}`,
+        undefined,
+        opts,
+      ),
     disconnect: (wsId: string, id: string) =>
       request<void>("DELETE", `${base(wsId)}/mailboxes/${id}/`, undefined, opts),
     sync: (wsId: string, id: string) =>

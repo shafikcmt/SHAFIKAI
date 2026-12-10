@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from usage.services import PlanLimitReached
 from workspaces.permissions import require_membership, require_writer
 
-from . import assistant, importance, services, tasks
+from . import assistant, imap, importance, services, tasks
 from .errors import MailProviderError
 from .models import Mailbox, MailDraft, MailMessage
 
@@ -129,7 +129,7 @@ def mailbox_list(request: Request, workspace_id) -> Response:
             "configured": services.client_for(Mailbox.Provider.GMAIL).configured(),
             "providers": {
                 provider: services.client_for(provider).configured()
-                for provider in services.PROVIDERS
+                for provider in services.ALL_CLIENTS
             },
             "mailboxes": MailboxSerializer(boxes, many=True).data,
             "ai": assistant.ai_status(membership.workspace),
@@ -307,3 +307,40 @@ def draft_send(request: Request, workspace_id, draft_id) -> Response:
     except assistant.MailAIError as exc:
         return _ai_error(exc)
     return Response(DraftSerializer(draft).data)
+
+
+class ImapInput(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(max_length=200, trim_whitespace=False)
+    username = serializers.CharField(max_length=320, required=False, allow_blank=True)
+    imap_host = serializers.CharField(max_length=253, required=False, allow_blank=True)
+    imap_port = serializers.ChoiceField(choices=sorted(imap.IMAP_PORTS), required=False)
+    smtp_host = serializers.CharField(max_length=253, required=False, allow_blank=True)
+    smtp_port = serializers.ChoiceField(choices=sorted(imap.SMTP_PORTS), required=False)
+
+
+@api_view(["GET"])
+def imap_guess(request: Request, workspace_id) -> Response:
+    """Known server settings for an address, so most people only type their app password."""
+    require_membership(request, workspace_id)
+    address = str(request.query_params.get("email", ""))[:320]
+    return Response({"settings": imap.guess_settings(address) if "@" in address else None})
+
+
+@api_view(["POST"])
+def imap_connect(request: Request, workspace_id) -> Response:
+    membership = require_writer(request, workspace_id)
+    data = ImapInput(data=request.data)
+    data.is_valid(raise_exception=True)
+    values = dict(data.validated_data)
+    email, password = values.pop("email"), values.pop("password")
+    try:
+        mailbox = services.connect_imap(
+            request, membership.workspace, email=email, password=password, server=values
+        )
+    except PlanLimitReached as exc:
+        return Response({"detail": str(exc), "code": "plan_limit"}, status=403)
+    except (services.ConnectError, MailProviderError) as exc:
+        return Response({"detail": str(exc), "code": "imap_failed"}, status=400)
+    tasks.sync_one_mailbox.delay(str(mailbox.pk))
+    return Response(MailboxSerializer(mailbox).data, status=status.HTTP_201_CREATED)
