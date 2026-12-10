@@ -147,6 +147,29 @@ def api_get(mailbox, path: str, params: dict | None = None) -> dict:
     return res.json()
 
 
+def send_raw(mailbox, raw: bytes, thread_id: str = "") -> str:
+    """Send an RFC 822 message from this mailbox. Returns Gmail's message id."""
+    token = access_token(mailbox)
+    payload: dict = {"raw": base64.urlsafe_b64encode(raw).decode()}
+    if thread_id:
+        payload["threadId"] = thread_id
+    try:
+        with http_client() as client:
+            res = client.post(
+                f"{GMAIL}/messages/send",
+                json=payload,
+                headers={"Authorization": f"Bearer {token}"},
+            )
+        body = res.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        raise GoogleError("Gmail did not answer. The mail was not sent.") from exc
+    if res.status_code == 401:
+        raise NeedsReconnect("Gmail access was removed. Please connect the mailbox again.")
+    if res.status_code != 200 or not body.get("id"):
+        raise GoogleError(f"Gmail refused to send the mail ({res.status_code}).")
+    return str(body["id"])[:64]
+
+
 def profile_email(token: str) -> str:
     try:
         with http_client() as client:

@@ -61,3 +61,36 @@ class MailMessage(WorkspaceScopedModel):
             models.UniqueConstraint(fields=["mailbox", "provider_id"], name="uniq_mail_message"),
         ]
         indexes = [models.Index(fields=["mailbox", "-received_at"])]
+
+
+class MailDraft(WorkspaceScopedModel):
+    """A reply written by the AI (or the user). Sent only when its owner presses Send.
+
+    Reply headers are copied from the original message, so a draft still threads correctly
+    after the original is pruned from the local copy.
+    """
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        SENDING = "sending", "Sending"
+        SENT = "sent", "Sent"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    mailbox = models.ForeignKey(Mailbox, on_delete=models.CASCADE, related_name="drafts")
+    reply_to = models.ForeignKey(
+        MailMessage, null=True, blank=True, on_delete=models.SET_NULL, related_name="drafts"
+    )
+    thread_id = models.CharField(max_length=64, blank=True)
+    in_reply_to = models.CharField(max_length=500, blank=True)
+    to = models.TextField(blank=True)
+    cc = models.TextField(blank=True)
+    subject = models.CharField(max_length=500, blank=True)
+    body = models.TextField(blank=True)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.DRAFT)
+    ai_written = models.BooleanField(default=False)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    provider_id = models.CharField(max_length=64, blank=True)
+    last_error = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]

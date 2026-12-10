@@ -1,6 +1,13 @@
 "use client";
 
-import { ApiError, createMailClient, type MailDetail, type Mailbox, type MailSummary } from "@shafik/api-client";
+import {
+  ApiError,
+  createMailClient,
+  type MailAiStatus,
+  type MailDetail,
+  type Mailbox,
+  type MailSummary,
+} from "@shafik/api-client";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +16,9 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { controlClass, FormAlert } from "@/components/ui/field";
 import { t, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+
+import { InboxSummary } from "./inbox-summary";
+import { ReplyComposer } from "./reply-composer";
 
 const api = createMailClient();
 
@@ -25,6 +35,7 @@ export function MailApp({
   configured,
   initialMailboxes,
   initialMessages,
+  initialAi,
   outcome,
   reason,
 }: {
@@ -34,6 +45,7 @@ export function MailApp({
   configured: boolean;
   initialMailboxes: Mailbox[];
   initialMessages: MailSummary[];
+  initialAi: MailAiStatus;
   outcome: "connected" | "denied" | "error" | null;
   reason: string;
 }) {
@@ -42,6 +54,8 @@ export function MailApp({
   const [open, setOpen] = useState<MailDetail | null>(null);
   const [query, setQuery] = useState("");
   const [unread, setUnread] = useState(false);
+  const [important, setImportant] = useState(false);
+  const [ai, setAi] = useState(initialAi);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,8 +72,8 @@ export function MailApp({
     }
   }
 
-  const reload = (q = query, onlyUnread = unread) =>
-    guard(async () => setMessages(await api.messages(workspaceId, { q, unread: onlyUnread })));
+  const reload = (q = query, onlyUnread = unread, onlyImportant = important) =>
+    guard(async () => setMessages(await api.messages(workspaceId, { q, unread: onlyUnread, important: onlyImportant })));
 
   return (
     <div className="flex flex-col gap-6">
@@ -152,6 +166,16 @@ export function MailApp({
         {mailboxes.length > 0 && <p className="text-xs text-muted">{t(locale, "disconnectHint")}</p>}
       </Card>
 
+      {mailboxes.length > 0 && (
+        <InboxSummary
+          locale={locale}
+          workspaceId={workspaceId}
+          status={ai}
+          canUse={canConnect}
+          onUsed={() => setAi((a) => ({ ...a, summaries_used: a.summaries_used + 1 }))}
+        />
+      )}
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card className="flex min-w-0 flex-col gap-3">
           <CardTitle>{t(locale, "inboxTitle")}</CardTitle>
@@ -178,18 +202,32 @@ export function MailApp({
               {t(locale, "search")}
             </Button>
           </form>
-          <label className="flex items-center gap-2 text-sm text-fg-2">
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-[var(--color-accent)]"
-              checked={unread}
-              onChange={(e) => {
-                setUnread(e.target.checked);
-                reload(query, e.target.checked);
-              }}
-            />
-            {t(locale, "unreadOnly")}
-          </label>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <label className="flex items-center gap-2 text-sm text-fg-2">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-[var(--color-accent)]"
+                checked={unread}
+                onChange={(e) => {
+                  setUnread(e.target.checked);
+                  reload(query, e.target.checked, important);
+                }}
+              />
+              {t(locale, "unreadOnly")}
+            </label>
+            <label className="flex items-center gap-2 text-sm text-fg-2">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-[var(--color-accent)]"
+                checked={important}
+                onChange={(e) => {
+                  setImportant(e.target.checked);
+                  reload(query, unread, e.target.checked);
+                }}
+              />
+              {t(locale, "importantOnly")}
+            </label>
+          </div>
           {messages.length === 0 ? (
             <p className="text-sm text-muted">{t(locale, "inboxEmpty")}</p>
           ) : (
@@ -222,6 +260,11 @@ export function MailApp({
                     </span>
                     <span className="truncate text-fg-2">{m.subject || "—"}</span>
                     <span className="truncate text-xs text-muted">{m.snippet}</span>
+                    {m.important_reason && (
+                      <span className="mt-1">
+                        <Badge tone="accent">{m.important_reason}</Badge>
+                      </span>
+                    )}
                   </button>
                 </li>
               ))}
@@ -247,9 +290,23 @@ export function MailApp({
                   </>
                 )}
               </dl>
+              {open.important_reason && (
+                <p>
+                  <Badge tone="accent">{open.important_reason}</Badge>
+                </p>
+              )}
               <div className="whitespace-pre-wrap break-words border-t border-line pt-3 text-[15px] leading-relaxed text-fg">
                 {open.body_text || open.snippet}
               </div>
+              <ReplyComposer
+                key={open.id}
+                locale={locale}
+                workspaceId={workspaceId}
+                message={open}
+                status={ai}
+                canUse={canConnect}
+                onDraftUsed={() => setAi((a) => ({ ...a, drafts_used: a.drafts_used + 1 }))}
+              />
             </article>
           ) : (
             <p className="text-sm text-muted">{t(locale, "selectMail")}</p>

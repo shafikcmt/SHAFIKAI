@@ -56,10 +56,13 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] Google OAuth connect/disconnect (PKCE, session-bound state); tokens encrypted at rest; disconnect revokes and deletes synced data
 - [ ] Scopes: `gmail.readonly` (restricted) + `gmail.send` (sensitive); app runs in Google "Testing" mode until verification + CASA assessment pass
 - [x] Incremental sync of message metadata + bodies needed for summaries (Celery, history API; mail older than 30 days is deleted)
-- [ ] AI inbox summary (Bangla/English) and important-mail detection with a visible reason
-- [ ] AI drafts for replies and new mails with To/CC/Subject; send only after the user approves
-- [ ] Reply is sent from the mailbox the mail came to
-- [ ] Usage metered per plan (summaries, drafts, mailboxes)
+- [x] AI inbox summary (Bangla/English) and important-mail detection with a visible reason
+- [x] Mail goes only to models marked `private_data_ok`; otherwise refused, never moved to another model (ADR 0008)
+- [x] AI reply drafts with To/CC/Subject; sent only after the user checks it and confirms Send
+- [ ] New mails (not replies) drafted by the assistant from chat, with the same Send confirmation
+- [x] Reply is sent from the mailbox the mail came to, in the same thread
+- [x] Usage metered per plan (summaries, drafts, mailboxes)
+- [ ] "Learn my style from sent mails" (opt-in)
 
 ## G1b — Office mailboxes
 - [ ] Google Workspace accounts through the same Google OAuth (admin may need to allow the app)

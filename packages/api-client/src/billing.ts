@@ -18,6 +18,7 @@ export interface PlanInfo {
   max_mailboxes: number;
   monthly_voice_minutes: number;
   monthly_ai_drafts: number;
+  monthly_mail_summaries: number;
   prices: PlanPrice[];
 }
 

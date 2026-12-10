@@ -1,4 +1,5 @@
 import base64
+import json
 import time
 from datetime import timedelta
 from urllib.parse import parse_qs, urlparse
@@ -67,6 +68,8 @@ def google(monkeypatch):
         "messages": {"m1": gmail_message("m1"), "m2": gmail_message("m2", "Invoice", html=True)},
         "history": None,
         "token_error": None,
+        "sent": [],
+        "send_status": 200,
         "granted": "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send",
     }
 
@@ -92,6 +95,11 @@ def google(monkeypatch):
             return httpx.Response(200, json={"emailAddress": "Alice@Gmail.com", "historyId": "500"})
         if path == "/messages":
             return httpx.Response(200, json={"messages": [{"id": k} for k in state["messages"]]})
+        if path == "/messages/send" and request.method == "POST":
+            state["sent"].append(json.loads(request.content))
+            if state["send_status"] != 200:
+                return httpx.Response(state["send_status"], json={})
+            return httpx.Response(200, json={"id": f"sent{len(state['sent'])}"})
         if path.startswith("/messages/"):
             mid = path.rsplit("/", 1)[1]
             msg = state["messages"].get(mid)

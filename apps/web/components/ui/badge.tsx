@@ -9,6 +9,7 @@ const badgeVariants = cva("inline-flex items-center rounded-md px-2 py-0.5 text-
       ok: "bg-success-bg text-success",
       error: "bg-danger-bg text-danger",
       neutral: "bg-surface-2 text-fg-2",
+      accent: "bg-accent/10 text-accent-soft",
     },
   },
   defaultVariants: { tone: "neutral" },

@@ -5,7 +5,14 @@ from .models import AIModel, ProviderCredential
 
 @admin.register(AIModel)
 class AIModelAdmin(admin.ModelAdmin):
-    list_display = ["key", "display_name", "vendor", "allow_platform_key", "enabled"]
+    list_display = [
+        "key",
+        "display_name",
+        "vendor",
+        "allow_platform_key",
+        "private_data_ok",
+        "enabled",
+    ]
     list_filter = ["vendor", "enabled"]
 
 
