@@ -6,6 +6,7 @@ import {
   createBillingClient,
   createChatClient,
   createClient,
+  createMailClient,
   createPlatformClient,
   createSkillsClient,
   type Me,
@@ -42,6 +43,11 @@ export async function serverBillingClient() {
 /** Staff-only platform overview from server components. */
 export async function serverPlatformClient() {
   return createPlatformClient(await serverOptions());
+}
+
+/** Mailboxes and synced mail from server components. */
+export async function serverMailClient() {
+  return createMailClient(await serverOptions());
 }
 
 /** Skills, sample replies and knowledge base calls from server components. */

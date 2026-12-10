@@ -4,6 +4,7 @@ from django.urls import include, path
 
 from ai_gateway.views import mock_completion
 from core.views import health
+from mail.api import google_callback
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -12,6 +13,7 @@ urlpatterns = [
     path("api/workspaces/", include("workspaces.urls")),
     path("api/billing/", include("billing.urls")),
     path("api/platform/", include("platform_admin.urls")),
+    path("api/mail/google/callback/", google_callback, name="google-callback"),
 ]
 
 if settings.DEBUG:
