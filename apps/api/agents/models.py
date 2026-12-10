@@ -17,6 +17,11 @@ class Persona(WorkspaceScopedModel):
         EN = "en", "English"
         BN = "bn", "Bangla"
 
+    class Voice(models.TextChoices):
+        DEFAULT = "default", "Normal"
+        CALM = "calm", "Calm"
+        BRIGHT = "bright", "Bright"
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     name = models.CharField(max_length=24, default="Tara")
     personality = models.CharField(
@@ -24,7 +29,17 @@ class Persona(WorkspaceScopedModel):
     )
     language = models.CharField(max_length=8, choices=Language.choices, default=Language.AUTO)
     instructions = models.TextField(blank=True, max_length=1000)
-    voice = models.CharField(max_length=32, default="default", help_text="Used from M5.")
+    voice = models.CharField(
+        max_length=32,
+        choices=Voice.choices,
+        default=Voice.DEFAULT,
+        help_text="Read-aloud style: speed and pitch of the browser voice.",
+    )
+    time_zone = models.CharField(
+        max_length=64,
+        default="Asia/Dhaka",
+        help_text="IANA time zone used for times the assistant says and schedules.",
+    )
 
     class Meta:
         constraints = [

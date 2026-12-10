@@ -1,6 +1,6 @@
 "use client";
 
-import { ApiError, createVoiceClient } from "@shafik/api-client";
+import { ApiError, createVoiceClient, type PersonaVoice } from "@shafik/api-client";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -148,7 +148,14 @@ export function VoiceInput({
 }
 
 /** Read a reply aloud with the browser's own voices (free, nothing leaves the device). */
-export function speak(text: string) {
+/** Speed and pitch for each read-aloud style chosen on the assistant page. */
+export const VOICE_STYLES: Record<PersonaVoice, { rate: number; pitch: number }> = {
+  default: { rate: 1, pitch: 1 },
+  calm: { rate: 0.9, pitch: 0.9 },
+  bright: { rate: 1.1, pitch: 1.15 },
+};
+
+export function speak(text: string, style: PersonaVoice = "default") {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   const plain = text
     .replace(/```[\s\S]*?```/g, " ")
@@ -157,6 +164,9 @@ export function speak(text: string) {
     .slice(0, 1500);
   const utterance = new SpeechSynthesisUtterance(plain);
   utterance.lang = /[ঀ-৿]/.test(plain) ? "bn-BD" : "en-US";
+  const { rate, pitch } = VOICE_STYLES[style] ?? VOICE_STYLES.default;
+  utterance.rate = rate;
+  utterance.pitch = pitch;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(utterance);
 }

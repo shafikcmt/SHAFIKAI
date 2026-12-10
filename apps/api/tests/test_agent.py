@@ -189,6 +189,39 @@ def test_persona_settings_change_the_prompt(client, ws, monkeypatch) -> None:
     assert prompts[0].startswith("You are Mitu") and "Reply in Bangla." in prompts[0]
 
 
+def test_persona_time_zone_and_voice(client, ws, monkeypatch) -> None:
+    from ai_gateway.providers import MockProvider
+
+    url = f"/api/workspaces/{ws.id}/persona/"
+    assert client.get(url).json()["time_zone"] == "Asia/Dhaka"
+    res = client.patch(url, {"time_zone": "Asia/Riyadh", "voice": "calm"}, format="json")
+    assert res.status_code == 200
+    assert res.json()["time_zone"] == "Asia/Riyadh" and res.json()["voice"] == "calm"
+    prompts = []
+    original = MockProvider.stream
+
+    def spy(self, request):
+        prompts.append(request.messages[0].content)
+        yield from original(self, request)
+
+    monkeypatch.setattr(MockProvider, "stream", spy)
+    ask(client, ws, "what time is it")
+    assert "+03:00 (Asia/Riyadh)" in prompts[0]
+
+
+def test_persona_rejects_bad_values(client, ws) -> None:
+    url = f"/api/workspaces/{ws.id}/persona/"
+    for body in (
+        {"time_zone": "Mars/Base"},
+        {"time_zone": "../etc/passwd"},
+        {"voice": "robot"},
+        {"name": "   "},
+    ):
+        res = client.patch(url, body, format="json")
+        assert res.status_code == 400, body
+    assert client.get(url).json()["time_zone"] == "Asia/Dhaka"
+
+
 def test_viewer_cannot_change_anything(api, ws, make_user) -> None:
     viewer = make_user(email="viewer@example.com", name="Viewer")
     Membership.objects.create(workspace=ws, user=viewer, role=Role.VIEWER)

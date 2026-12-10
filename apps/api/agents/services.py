@@ -1,3 +1,5 @@
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 from django.db import transaction
 from django.utils import timezone
 
@@ -29,12 +31,23 @@ def persona_for(workspace: Workspace, user) -> Persona:
     return persona
 
 
+def local_now(persona: Persona):
+    """Now, in the user's time zone (UTC if the stored zone is unknown)."""
+    try:
+        zone = ZoneInfo(persona.time_zone)
+    except (ZoneInfoNotFoundError, ValueError):
+        zone = ZoneInfo("UTC")
+    return timezone.now().astimezone(zone)
+
+
 def system_prompt(*, persona: Persona, user, query: str, skill: Skill | None = None) -> Message:
     lines = [
         f"You are {persona.name}, the personal assistant of {user.first_name or 'the user'}.",
         PERSONALITY[persona.personality],
         LANGUAGE[persona.language],
-        f"Current time (UTC): {timezone.now().isoformat(timespec='minutes')}.",
+        f"The user's local time is {local_now(persona).isoformat(timespec='minutes')} "
+        f"({persona.time_zone}). Say times in this zone and include its offset when a tool "
+        "needs a date and time.",
         "Use tools when they help. Tools that save or change anything only run after the user "
         "approves them, so say what you asked for instead of claiming it is done.",
         "When the user shares a lasting fact or preference, offer to remember it with the "
