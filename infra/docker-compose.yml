@@ -1,0 +1,70 @@
+# Local development stack. Run from the repo root:
+#   cp .env.example .env   (then edit secrets)
+#   docker compose -f infra/docker-compose.yml up --build
+# Only api and web are published, and only on 127.0.0.1. db and redis stay on the internal network.
+name: shafik-ai
+
+x-api-env: &api-env
+  env_file: ../.env
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    env_file: ../.env  # POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD
+    volumes: [db-data:/var/lib/postgresql/data]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ../apps/api
+    <<: *api-env
+    command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build: ../apps/api
+    <<: *api-env
+    command: celery -A config worker -l info
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [internal]
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    depends_on:
+      api: { condition: service_healthy }
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [internal]
+
+networks:
+  internal: {}
+
+volumes:
+  db-data: {}

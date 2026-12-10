@@ -9,7 +9,8 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "dj-database-url>=2.3",
     "redis>=5.2",
-    "celery>=5.5",
+    "celery[redis]>=5.5",
+    "packaging>=24",
     "gunicorn>=23",
 ]
 

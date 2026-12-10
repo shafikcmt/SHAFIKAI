@@ -3,16 +3,16 @@
 One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when every acceptance item passes in CI and the owner approves the merge.
 
 ## M0 — Foundation
-- [ ] Monorepo layout per ARCHITECTURE.md; placeholder READMEs for future folders
-- [ ] `docker compose up` starts db (pgvector), redis, api, worker, web; only api/web published on 127.0.0.1
-- [ ] Custom `accounts.User` (UUID) in first migration; `migrate` works on empty DB
-- [ ] `GET /api/health/` returns `{"status":"ok","db":"ok","redis":"ok"}`
-- [ ] Celery ping task runs
-- [ ] MockProvider returns identical output + token counts for identical input
-- [ ] Next.js home page shows API health
-- [ ] pytest, Vitest, one Playwright smoke test pass; ruff, eslint, tsc clean
+- [x] Monorepo layout per ARCHITECTURE.md; placeholder READMEs for future folders
+- [x] `docker compose up` starts db (pgvector), redis, api, worker, web; only api/web published on 127.0.0.1
+- [x] Custom `accounts.User` (UUID) in first migration; `migrate` works on empty DB
+- [x] `GET /api/health/` returns `{"status":"ok","db":"ok","redis":"ok"}`
+- [x] Celery ping task runs
+- [x] MockProvider returns identical output + token counts for identical input
+- [x] Next.js home page shows API health
+- [x] pytest, Vitest, one Playwright smoke test pass; ruff, eslint, tsc clean
 - [ ] GitHub Actions CI green
-- [ ] `docs/LOCAL_SETUP.md` commands verified
+- [x] `docs/LOCAL_SETUP.md` commands verified
 
 ## M1 — Accounts and workspaces
 - [ ] Sign up, login, logout, password reset (console email in dev)
@@ -41,8 +41,39 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [ ] Daily digest job (Celery beat) with on/off toggle
 - [ ] Tests: no memory leak across workspaces; tool risk policy enforced
 
+## M3b — Custom skills and knowledge (see ADR 0001)
+- [ ] Skill model: name, trigger phrases, plain-language steps, optional schedule, allowed tools (mail, calendar, files, web)
+- [ ] Skill runs use the same tool risk policy: read tools allowed, write/send create an Approval
+- [ ] "Test run" shows the result without sending anything
+- [ ] Knowledge base: upload PDF/DOCX/XLSX/TXT, chunk + embed into pgvector, retrieval scoped to workspace
+- [ ] Teach by example: saved sample replies + optional "learn my style from sent mails" (opt-in)
+- [ ] Admin-published skill templates; users copy them into their workspace
+- [ ] Skill and document counts limited per plan
+- [ ] Tests: skills and documents never leak across workspaces
+
+## G1 — Gmail module (see ADR 0001)
+- [ ] Google OAuth connect/disconnect; tokens encrypted at rest; disconnect deletes synced data
+- [ ] Scopes: `gmail.readonly` (restricted) + `gmail.send` (sensitive); app runs in Google "Testing" mode until verification + CASA assessment pass
+- [ ] Incremental sync of message metadata + bodies needed for summaries (Celery)
+- [ ] AI inbox summary (Bangla/English) and important-mail detection with a visible reason
+- [ ] AI drafts for replies and new mails with To/CC/Subject; send only after the user approves
+- [ ] Reply is sent from the mailbox the mail came to
+- [ ] Usage metered per plan (summaries, drafts, mailboxes)
+
+## G1b — Office mailboxes
+- [ ] Google Workspace accounts through the same Google OAuth (admin may need to allow the app)
+- [ ] Microsoft 365 / Outlook via Microsoft identity platform + Graph (`Mail.Read`, `Mail.Send`)
+- [ ] Other mail via IMAP/SMTP with an encrypted app password; common host settings auto-detected
+- [ ] Unified inbox across mailboxes; per-mailbox memory/brief toggles; mailbox count limited per plan
+
+## G2 — Calendar module
+- [ ] Google Calendar (and Microsoft calendar after G1b): read today/upcoming events for the daily brief
+- [ ] Create/update events only through an Approval
+
 ## M4 — Subscriptions (sandbox only)
 - [ ] Plan + entitlements (Free/Starter/Pro) configurable in admin, BDT and USD prices
+- [ ] Entitlements cover AI messages, voice minutes, mailboxes, AI drafts, skills and knowledge documents
+- [ ] Admin view: users, subscriptions, payments, usage and AI cost per user (no mail content visible)
 - [ ] Billing provider interface; SSLCOMMERZ sandbox + Paddle sandbox adapters
 - [ ] Idempotent, signature-verified payment webhooks with replay protection
 - [ ] Subscription states: trial, active, past_due (grace), canceled
@@ -66,6 +97,7 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [ ] Login via browser handoff; uses cloud API only
 - [ ] Global hotkey, floating bar, push-to-talk
 - [ ] Allowlisted local actions (open app, media control) each behind user permission
+- [ ] User-chosen folder access (read-only by default): explain a file, attach it to a drafted mail; send/delete/move always need approval
 - [ ] Device activation + revoke; plan device limit
 
 ## Later
