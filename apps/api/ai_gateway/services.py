@@ -72,9 +72,14 @@ def route(workspace: Workspace, model: AIModel) -> Route:
 
 
 def default_model(workspace: Workspace) -> AIModel | None:
+    """The plan's default model when it can run here, otherwise the offline mock model.
+
+    Falling back to the mock model costs nothing, so it never moves a user onto a paid model.
+    """
     plan = usage.plan_for(workspace)
-    if plan and plan.default_model_id and plan.default_model.enabled:
-        return plan.default_model
+    model = plan.default_model if plan and plan.default_model_id else None
+    if model and model.enabled and (model.vendor == Vendor.MOCK or settings.AI_ALLOW_LIVE_CALLS):
+        return model
     return AIModel.objects.filter(enabled=True, vendor=Vendor.MOCK).first()
 
 

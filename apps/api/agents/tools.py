@@ -9,13 +9,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 
-from django.conf import settings
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from ai_gateway.providers import ToolSpec
 from memory import services as memory
 from memory.models import Note
+from search import backends as web
 from tasks.models import Reminder
 from workspaces.models import Workspace
 
@@ -69,10 +69,11 @@ def _search_validate(args: dict) -> tuple[dict, str]:
 
 
 def _search_execute(ctx: ToolContext, args: dict) -> str:
-    backend = settings.WEB_SEARCH_BACKEND
-    if backend == "mock":
-        return f"Mock search results for “{args['query']}”: example.com/1, example.com/2"
-    return "Web search is not set up on this server yet, so I cannot look this up."
+    try:
+        results = web.search(args["query"], workspace_id=ctx.workspace.pk)
+    except web.SearchError as exc:
+        return str(exc)
+    return web.format_results(results)
 
 
 def _notes_validate(args: dict) -> tuple[dict, str]:

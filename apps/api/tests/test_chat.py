@@ -57,10 +57,20 @@ def send(client: APIClient, ws: Workspace, chat_id: str, content: str):
     )
 
 
-def test_seeded_free_plan_and_mock_model() -> None:
+def test_seeded_free_plan_uses_free_gemini_model(ws: Workspace, settings) -> None:
+    from ai_gateway import services as gateway
+
     plan = Plan.objects.get(is_default=True)
     assert plan.code == "free"
-    assert plan.default_model.key == "mock-small"
+    free = plan.default_model
+    assert free.key == "gemini-flash-free"
+    assert free.input_price_micros_per_mtok == 0
+    assert free.output_price_micros_per_mtok == 0
+    # Live calls are off (CI, tests): the free plan runs on the offline mock model.
+    settings.AI_ALLOW_LIVE_CALLS = False
+    assert gateway.default_model(ws).vendor == Vendor.MOCK
+    settings.AI_ALLOW_LIVE_CALLS = True
+    assert gateway.default_model(ws).key == "gemini-flash-free"
 
 
 def test_conversation_crud(client: APIClient, ws: Workspace) -> None:
