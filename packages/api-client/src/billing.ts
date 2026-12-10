@@ -16,6 +16,7 @@ export interface PlanInfo {
   max_skills: number;
   max_documents: number;
   max_mailboxes: number;
+  max_devices: number;
   monthly_voice_minutes: number;
   monthly_ai_drafts: number;
   monthly_mail_summaries: number;

@@ -42,6 +42,7 @@ class PlanSerializer(serializers.ModelSerializer):
             "max_skills",
             "max_documents",
             "max_mailboxes",
+            "max_devices",
             "monthly_voice_minutes",
             "monthly_ai_drafts",
             "monthly_mail_summaries",

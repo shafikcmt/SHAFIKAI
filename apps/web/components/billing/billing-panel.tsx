@@ -19,6 +19,7 @@ function Limits({ locale, plan }: { locale: Locale; plan: PlanInfo }) {
     ["limitSkills", plan.max_skills],
     ["limitDocuments", plan.max_documents],
     ["limitMailboxes", plan.max_mailboxes],
+    ["limitDevices", plan.max_devices],
     ["limitVoice", plan.monthly_voice_minutes],
     ["limitDrafts", plan.monthly_ai_drafts],
     ["limitSummaries", plan.monthly_mail_summaries],

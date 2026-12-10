@@ -28,6 +28,9 @@ class Plan(models.Model):
     # Entitlements enforced by later modules (G1 mail, M5 voice); stored here so plans are complete.
     max_mailboxes = models.PositiveIntegerField(default=1)
     monthly_voice_minutes = models.PositiveIntegerField(default=0)
+    max_devices = models.PositiveIntegerField(
+        default=1, help_text="Desktop devices each person can sign in per workspace."
+    )
     monthly_ai_drafts = models.PositiveIntegerField(default=0, help_text="AI mail drafts.")
     monthly_mail_summaries = models.PositiveIntegerField(default=0, help_text="AI inbox summaries.")
     is_public = models.BooleanField(

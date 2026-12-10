@@ -83,6 +83,7 @@ jobs:
       DJANGO_SETTINGS_MODULE: config.settings.dev
       # The e2e suite signs up several users from one IP.
       THROTTLE_SIGNUP: 100/min
+      THROTTLE_DEVICE_START: 100/min
       CI: "true"
     steps:
       - uses: actions/checkout@v4
