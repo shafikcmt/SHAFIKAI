@@ -42,6 +42,16 @@ describe("mail AI calls", () => {
   });
 });
 
+describe("connect", () => {
+  it("asks for the chosen provider", async () => {
+    const fetchImpl = ok({ url: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?x=1" });
+    await createMailClient({ fetchImpl }).connect("ws1", "outlook");
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("/api/workspaces/ws1/mail/connect/");
+    expect(JSON.parse(init.body)).toEqual({ provider: "outlook" });
+  });
+});
+
 describe("fill", () => {
   it("replaces every placeholder", () => {
     expect(fill("{used} of {limit}", { used: 3, limit: 30 })).toBe("3 of 30");

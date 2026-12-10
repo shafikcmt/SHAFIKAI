@@ -201,3 +201,13 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "INFO"},
 }
+
+# Outlook / Microsoft 365 mail (G1c). Register an app in Microsoft Entra ID with the
+# delegated permissions offline_access, User.Read, Mail.Read and Mail.Send.
+MICROSOFT_OAUTH_CLIENT_ID = env("MICROSOFT_OAUTH_CLIENT_ID")
+MICROSOFT_OAUTH_CLIENT_SECRET = env("MICROSOFT_OAUTH_CLIENT_SECRET")
+MICROSOFT_OAUTH_TENANT = env("MICROSOFT_OAUTH_TENANT", "common")
+MICROSOFT_OAUTH_REDIRECT_URI = env(
+    "MICROSOFT_OAUTH_REDIRECT_URI",
+    f"{env('WEB_ORIGIN', 'http://localhost:3000')}/api/mail/microsoft/callback/",
+)

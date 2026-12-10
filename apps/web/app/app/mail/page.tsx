@@ -26,7 +26,7 @@ export default async function MailPage({
       locale={locale}
       workspaceId={workspace.id}
       canConnect={workspace.role !== "viewer"}
-      configured={boxes.configured}
+      providers={boxes.providers}
       initialMailboxes={boxes.mailboxes}
       initialMessages={messages}
       initialAi={boxes.ai}

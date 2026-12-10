@@ -1,9 +1,11 @@
 /** Connected mailboxes and synced mail. Mail is private to the user who connected it. */
 import { request, type ClientOptions } from "./auth";
 
+export type MailProvider = "gmail" | "outlook";
+
 export interface Mailbox {
   id: string;
-  provider: "gmail";
+  provider: MailProvider;
   email: string;
   status: "active" | "needs_reconnect";
   last_synced_at: string | null;
@@ -77,8 +79,14 @@ export function createMailClient(opts: ClientOptions = {}) {
   const base = (id: string) => `/api/workspaces/${id}/mail`;
   return {
     mailboxes: (wsId: string) =>
-      request<{ configured: boolean; mailboxes: Mailbox[]; ai: MailAiStatus }>("GET", `${base(wsId)}/mailboxes/`, undefined, opts),
-    connect: (wsId: string) => request<{ url: string }>("POST", `${base(wsId)}/connect/`, undefined, opts),
+      request<{
+        configured: boolean;
+        providers: Record<MailProvider, boolean>;
+        mailboxes: Mailbox[];
+        ai: MailAiStatus;
+      }>("GET", `${base(wsId)}/mailboxes/`, undefined, opts),
+    connect: (wsId: string, provider: MailProvider = "gmail") =>
+      request<{ url: string }>("POST", `${base(wsId)}/connect/`, { provider }, opts),
     disconnect: (wsId: string, id: string) =>
       request<void>("DELETE", `${base(wsId)}/mailboxes/${id}/`, undefined, opts),
     sync: (wsId: string, id: string) =>

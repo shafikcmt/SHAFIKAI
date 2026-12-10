@@ -6,6 +6,7 @@ import {
   type MailAiStatus,
   type MailDetail,
   type Mailbox,
+  type MailProvider,
   type MailSummary,
 } from "@shafik/api-client";
 import { useState } from "react";
@@ -32,7 +33,7 @@ export function MailApp({
   locale,
   workspaceId,
   canConnect,
-  configured,
+  providers,
   initialMailboxes,
   initialMessages,
   initialAi,
@@ -42,7 +43,7 @@ export function MailApp({
   locale: Locale;
   workspaceId: string;
   canConnect: boolean;
-  configured: boolean;
+  providers: Record<MailProvider, boolean>;
   initialMailboxes: Mailbox[];
   initialMessages: MailSummary[];
   initialAi: MailAiStatus;
@@ -50,6 +51,7 @@ export function MailApp({
   reason: string;
 }) {
   const [mailboxes, setMailboxes] = useState(initialMailboxes);
+  const anyProvider = providers.gmail || providers.outlook;
   const [messages, setMessages] = useState(initialMessages);
   const [open, setOpen] = useState<MailDetail | null>(null);
   const [query, setQuery] = useState("");
@@ -92,22 +94,30 @@ export function MailApp({
             <CardTitle>{t(locale, "mailboxesTitle")}</CardTitle>
             <p className="mt-1 text-sm text-muted">{t(locale, "mailIntro")}</p>
           </div>
-          {canConnect && configured && (
-            <Button
-              disabled={busy}
-              onClick={() =>
-                guard(async () => {
-                  const { url } = await api.connect(workspaceId);
-                  window.location.assign(url);
-                })
-              }
-            >
-              {t(locale, "connectGmail")}
-            </Button>
+          {canConnect && anyProvider && (
+            <div className="flex flex-wrap gap-2">
+              {(["gmail", "outlook"] as const)
+                .filter((p) => providers[p])
+                .map((p) => (
+                  <Button
+                    key={p}
+                    variant={p === "gmail" ? "primary" : "outline"}
+                    disabled={busy}
+                    onClick={() =>
+                      guard(async () => {
+                        const { url } = await api.connect(workspaceId, p);
+                        window.location.assign(url);
+                      })
+                    }
+                  >
+                    {t(locale, p === "gmail" ? "connectGmail" : "connectOutlook")}
+                  </Button>
+                ))}
+            </div>
           )}
         </div>
-        {!configured && <p className="text-sm text-muted">{t(locale, "mailNotConfigured")}</p>}
-        {configured && <p className="text-xs text-muted">{t(locale, "googleTesting")}</p>}
+        {!anyProvider && <p className="text-sm text-muted">{t(locale, "mailNotConfigured")}</p>}
+        {providers.gmail && <p className="text-xs text-muted">{t(locale, "googleTesting")}</p>}
         {mailboxes.length === 0 ? (
           <p className="text-sm text-muted">{t(locale, "mailNoMailboxes")}</p>
         ) : (
@@ -117,6 +127,7 @@ export function MailApp({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate font-medium text-fg-strong">{box.email}</span>
+                    <Badge>{box.provider === "outlook" ? "Outlook" : "Gmail"}</Badge>
                     <Badge tone={box.status === "active" ? "ok" : "error"}>
                       {t(locale, box.status === "active" ? "connected" : "needsReconnect")}
                     </Badge>
