@@ -31,7 +31,7 @@ services:
   api:
     build: ../apps/api
     <<: *api-env
-    command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+    command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --worker-class gthread --threads 8 --timeout 120"
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }

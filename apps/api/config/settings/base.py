@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     "ai_gateway",
     "workspaces",
     "audit",
+    "usage",
+    "conversations",
 ]
 
 MIDDLEWARE = [

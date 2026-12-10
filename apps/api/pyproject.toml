@@ -12,6 +12,8 @@ dependencies = [
     "celery[redis]>=5.5",
     "packaging>=24",
     "gunicorn>=23",
+    "litellm>=1.70",
+    "cryptography>=44",
 ]
 
 [dependency-groups]
