@@ -67,7 +67,7 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 ## G1b — Office mailboxes
 - [x] Google Workspace accounts through the same Google OAuth (admin may need to allow the app)
 - [x] Microsoft 365 / Outlook via Microsoft identity platform + Graph (`Mail.Read`, `Mail.Send`): connect with PKCE, delta sync, AI summary/drafts, send via MIME (ADR 0009)
-- [ ] Other mail via IMAP/SMTP with an encrypted app password; common host settings auto-detected
+- [x] Other mail via IMAP/SMTP with an encrypted app password; common host settings auto-detected (ADR 0010)
 - [ ] Unified inbox across mailboxes; per-mailbox memory/brief toggles; mailbox count limited per plan
 
 ## G2 — Calendar module

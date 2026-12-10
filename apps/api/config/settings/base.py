@@ -211,3 +211,7 @@ MICROSOFT_OAUTH_REDIRECT_URI = env(
     "MICROSOFT_OAUTH_REDIRECT_URI",
     f"{env('WEB_ORIGIN', 'http://localhost:3000')}/api/mail/microsoft/callback/",
 )
+
+# Other mail over IMAP/SMTP with an app password (G1d). Off switch for servers that must not
+# open outbound IMAP/SMTP connections.
+MAIL_IMAP_ENABLED = env_bool("MAIL_IMAP_ENABLED", True)

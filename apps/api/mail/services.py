@@ -14,19 +14,21 @@ from usage.services import check_count_limit
 from workspaces.models import Workspace
 from workspaces.services import membership_for
 
-from . import google, microsoft
+from . import google, imap, microsoft
 from .errors import MailProviderError, NeedsReconnect
 from .models import Mailbox, MailMessage
 from .parse import message_fields
 
 SESSION_KEY = "mail_connect"
+# Providers connected through an OAuth consent screen.
 PROVIDERS = {Mailbox.Provider.GMAIL: google, Mailbox.Provider.OUTLOOK: microsoft}
 LABELS = {Mailbox.Provider.GMAIL: "Gmail", Mailbox.Provider.OUTLOOK: "Outlook"}
+ALL_CLIENTS = {**PROVIDERS, Mailbox.Provider.IMAP: imap}
 
 
 def client_for(provider: str):
-    """The provider module (google / microsoft) with the shared connect + send interface."""
-    return PROVIDERS[provider]
+    """The provider module with the shared `configured`, `send_raw` and `revoke` calls."""
+    return ALL_CLIENTS[provider]
 
 
 STATE_TTL = 600  # seconds the user has to finish Google's consent screen
@@ -121,8 +123,68 @@ def disconnect(mailbox: Mailbox, *, request=None) -> None:
     workspace, pk = mailbox.workspace, str(mailbox.pk)
     provider = mailbox.provider
     mailbox.delete()  # CASCADE removes the synced messages
-    PROVIDERS[provider].revoke(refresh)
+    ALL_CLIENTS[provider].revoke(refresh)
     record("mail.mailbox.disconnected", request=request, workspace=workspace, mailbox=pk)
+
+
+# --- IMAP (app password) --------------------------------------------------------------------
+
+
+def connect_imap(
+    request, workspace: Workspace, *, email: str, password: str, server: dict
+) -> Mailbox:
+    """Check the sign-in on both servers, then save the mailbox with the password encrypted."""
+    if not imap.configured():
+        raise ConnectError("Other mail is turned off on this server.")
+    email = email.strip().lower()
+    cfg = {**(imap.guess_settings(email) or {}), **{k: v for k, v in server.items() if v}}
+    if not cfg.get("imap_host") or not cfg.get("smtp_host"):
+        raise ConnectError("Enter the IMAP and SMTP server names from your mail provider.")
+    cfg.setdefault("imap_port", 993)
+    cfg.setdefault("smtp_port", 465)
+    cfg["username"] = str(server.get("username") or email)
+    cfg = {
+        "imap_host": str(cfg["imap_host"]).strip().lower(),
+        "imap_port": int(cfg["imap_port"]),
+        "smtp_host": str(cfg["smtp_host"]).strip().lower(),
+        "smtp_port": int(cfg["smtp_port"]),
+        "username": cfg["username"].strip(),
+    }
+    with transaction.atomic():
+        Workspace.objects.select_for_update().get(pk=workspace.pk)
+        if (
+            not mailboxes_for(workspace, request.user)
+            .filter(provider=Mailbox.Provider.IMAP, email=email)
+            .exists()
+        ):
+            check_count_limit(
+                workspace,
+                field="max_mailboxes",
+                current=mailboxes_for(workspace, request.user).count(),
+                label="mailboxes",
+            )
+    imap.verify(cfg, password)  # network: outside the transaction
+    mailbox, _ = Mailbox.objects.update_or_create(
+        workspace=workspace,
+        user=request.user,
+        provider=Mailbox.Provider.IMAP,
+        email=email,
+        defaults={
+            "refresh_token_encrypted": encrypt(password),
+            "server_settings": cfg,
+            "status": Mailbox.Status.ACTIVE,
+            "last_error": "",
+            "sync_cursor": "",
+        },
+    )
+    record(
+        "mail.mailbox.connected",
+        request=request,
+        workspace=workspace,
+        mailbox=str(mailbox.pk),
+        provider="imap",
+    )
+    return mailbox
 
 
 # --- sync ------------------------------------------------------------------------------------
@@ -260,7 +322,18 @@ def _outlook_sync(mailbox: Mailbox) -> int:
     return added
 
 
-SYNCERS = {Mailbox.Provider.GMAIL: _gmail_sync, Mailbox.Provider.OUTLOOK: _outlook_sync}
+def _imap_sync(mailbox: Mailbox) -> int:
+    found, cursor = imap.fetch_new(mailbox)
+    added = sum(_store(mailbox, pid, fields) for pid, fields in found)
+    mailbox.sync_cursor = cursor
+    return added
+
+
+SYNCERS = {
+    Mailbox.Provider.GMAIL: _gmail_sync,
+    Mailbox.Provider.OUTLOOK: _outlook_sync,
+    Mailbox.Provider.IMAP: _imap_sync,
+}
 
 
 def sync_mailbox(mailbox: Mailbox) -> int:

@@ -15,6 +15,7 @@ class Mailbox(WorkspaceScopedModel):
     class Provider(models.TextChoices):
         GMAIL = "gmail", "Gmail / Google Workspace"
         OUTLOOK = "outlook", "Outlook / Microsoft 365"
+        IMAP = "imap", "Other mail (IMAP/SMTP)"
 
     class Status(models.TextChoices):
         ACTIVE = "active", "Connected"
@@ -23,12 +24,17 @@ class Mailbox(WorkspaceScopedModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     provider = models.CharField(max_length=16, choices=Provider.choices)
     email = models.EmailField()
-    refresh_token_encrypted = models.TextField()
+    refresh_token_encrypted = models.TextField(
+        help_text="OAuth refresh token, or the app password for IMAP (encrypted)."
+    )
     access_token_encrypted = models.TextField(blank=True)
     access_token_expires_at = models.DateTimeField(null=True, blank=True)
     scopes = models.CharField(max_length=500, blank=True)
     status = models.CharField(max_length=24, choices=Status.choices, default=Status.ACTIVE)
     history_id = models.CharField(max_length=32, blank=True, help_text="Gmail sync cursor.")
+    server_settings = models.JSONField(
+        default=dict, blank=True, help_text="IMAP/SMTP hosts, ports and user name (no secrets)."
+    )
     sync_cursor = models.TextField(
         blank=True, help_text="Provider sync link (Microsoft Graph delta link)."
     )

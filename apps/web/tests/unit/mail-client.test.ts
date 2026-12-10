@@ -52,6 +52,17 @@ describe("connect", () => {
   });
 });
 
+describe("imap", () => {
+  it("posts the address, app password and servers", async () => {
+    const fetchImpl = ok({ id: "b1", provider: "imap" }, 201);
+    const input = { email: "me@yahoo.com", password: "abcd efgh", smtp_port: 465 };
+    await createMailClient({ fetchImpl }).connectImap("ws1", input);
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("/api/workspaces/ws1/mail/imap/");
+    expect(JSON.parse(init.body)).toEqual(input);
+  });
+});
+
 describe("fill", () => {
   it("replaces every placeholder", () => {
     expect(fill("{used} of {limit}", { used: 3, limit: 30 })).toBe("3 of 30");
