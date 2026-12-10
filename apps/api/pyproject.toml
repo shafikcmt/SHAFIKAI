@@ -14,6 +14,8 @@ dependencies = [
     "gunicorn>=23",
     "litellm>=1.70",
     "cryptography>=44",
+    "langgraph>=0.4",
+    "pgvector>=0.4",
 ]
 
 [dependency-groups]

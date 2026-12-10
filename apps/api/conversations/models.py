@@ -39,6 +39,9 @@ class Message(WorkspaceScopedModel):
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.COMPLETE)
     error = models.CharField(max_length=300, blank=True)
     model_key = models.CharField(max_length=64, blank=True)
+    agent_run = models.ForeignKey(
+        "agents.AgentRun", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     usage_event = models.ForeignKey(
         "usage.UsageEvent", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )

@@ -1,5 +1,4 @@
 import type { UsageSummary } from "@shafik/api-client";
-import Link from "next/link";
 
 import { Card, CardTitle } from "@/components/ui/card";
 import { t, type Locale } from "@/lib/i18n";
@@ -42,12 +41,6 @@ export function UsageCard({ locale, usage }: { locale: Locale; usage: UsageSumma
       </div>
       <Meter label={t(locale, "usageToday")} used={usage.used_today} limit={usage.daily_limit} locale={locale} />
       <Meter label={t(locale, "usageMonth")} used={usage.used_this_month} limit={usage.monthly_limit} locale={locale} />
-      <Link
-        href="/app/chat"
-        className="inline-flex h-11 w-fit items-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-fg hover:bg-accent-soft"
-      >
-        {t(locale, "openChat")}
-      </Link>
     </Card>
   );
 }

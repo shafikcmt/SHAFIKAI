@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils";
 const items: { key: MessageKey; href?: string }[] = [
   { key: "navHome", href: "/app" },
   { key: "navChat", href: "/app/chat" },
+  { key: "navAssistant", href: "/app/assistant" },
+  { key: "navTasks", href: "/app/tasks" },
   { key: "navMail" },
   { key: "navCalendar" },
-  { key: "navTasks" },
   { key: "navSkills" },
   { key: "navBilling" },
   { key: "navSettings", href: "/app/settings" },

@@ -10,6 +10,7 @@ import {
 } from "@shafik/api-client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { ToolSteps } from "@/components/agent/tool-steps";
 import { Markdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
 import { controlClass, FormAlert } from "@/components/ui/field";
@@ -91,6 +92,10 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
     } else if (e.event === "delta") {
       const id = replyId.current;
       setMessages((list) => list.map((m) => (m.id === id ? { ...m, content: m.content + e.data.text } : m)));
+    } else if (e.event === "tool") {
+      const id = replyId.current;
+      const step = e.data;
+      setMessages((list) => list.map((m) => (m.id === id ? { ...m, tool_log: [...(m.tool_log ?? []), step] } : m)));
     } else {
       const final = e.data.message;
       setMessages((list) => list.map((m) => (m.id === final.id ? final : m)));
@@ -228,6 +233,7 @@ export function ChatApp({ locale, workspaceId, canWrite, initialConversations, m
                     <p className="whitespace-pre-wrap text-[15px]">{m.content}</p>
                   ) : (
                     <>
+                      <ToolSteps locale={locale} workspaceId={workspaceId} steps={m.tool_log ?? []} />
                       {m.content && <Markdown text={m.content} />}
                       {m.status === "streaming" && (
                         <span className="inline-block h-4 w-2 animate-pulse bg-muted align-middle" aria-hidden />

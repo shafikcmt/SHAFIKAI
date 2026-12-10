@@ -33,13 +33,13 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] Markdown + code rendering sanitized (XSS test)
 
 ## M3 — Personal Agent
-- [ ] LangGraph runtime with Personal Agent; step and cost caps per run
-- [ ] Persona settings (name, personality, language Bangla/English)
-- [ ] Memory: agent proposes saves, user can view/edit/export/delete; pgvector retrieval scoped to workspace
-- [ ] Tools: web search (read), reminders (write, approval), notes
-- [ ] Approval UI for non-read tools
-- [ ] Daily digest job (Celery beat) with on/off toggle
-- [ ] Tests: no memory leak across workspaces; tool risk policy enforced
+- [x] LangGraph runtime with Personal Agent; step and cost caps per run
+- [x] Persona settings (name, personality, language Bangla/English)
+- [x] Memory: agent proposes saves, user can view/edit/export/delete; pgvector retrieval scoped to workspace
+- [x] Tools: web search (read; provider backend still to choose, shows "not set up" until then), reminders (write, approval), notes
+- [x] Approval UI for non-read tools
+- [x] Daily digest job (Celery beat) with on/off toggle
+- [x] Tests: no memory leak across workspaces; tool risk policy enforced
 
 ## M3b — Custom skills and knowledge (see ADR 0001)
 - [ ] Skill model: name, trigger phrases, plain-language steps, optional schedule, allowed tools (mail, calendar, files, web)

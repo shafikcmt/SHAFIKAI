@@ -5,6 +5,8 @@ from .base import (
     Provider,
     ProviderError,
     StreamChunk,
+    ToolCall,
+    ToolSpec,
 )
 from .mock import MockProvider
 
@@ -16,4 +18,6 @@ __all__ = [
     "Provider",
     "ProviderError",
     "StreamChunk",
+    "ToolCall",
+    "ToolSpec",
 ]

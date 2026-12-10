@@ -24,6 +24,7 @@ from .providers import (
     MockProvider,
     Provider,
     ProviderError,
+    ToolSpec,
 )
 from .providers.litellm_provider import LiteLLMProvider
 
@@ -87,6 +88,7 @@ class StreamOutcome:
     """Filled in while streaming, read by the caller after the iterator ends."""
 
     content: str = ""
+    tool_calls: tuple = ()
     outcome: str = UsageEvent.Outcome.OK
     error: str | None = None
     event: UsageEvent | None = None
@@ -100,6 +102,7 @@ class PreparedCall:
     model: AIModel
     messages: tuple[Message, ...]
     purpose: str
+    tools: tuple[ToolSpec, ...]
     reservation: object = field(repr=False)
 
 
@@ -110,6 +113,7 @@ def prepare(
     model: AIModel,
     messages: tuple[Message, ...],
     purpose: str = "chat",
+    tools: tuple[ToolSpec, ...] = (),
 ) -> PreparedCall:
     """Route and reserve. Raises RouteError or usage.LimitExceeded before anything is sent."""
     r = route(workspace, model)
@@ -121,8 +125,17 @@ def prepare(
         tokens=estimate_tokens(messages, model.max_output_tokens),
     )
     return PreparedCall(
-        route=r, model=model, messages=messages, purpose=purpose, reservation=reservation
+        route=r,
+        model=model,
+        messages=messages,
+        purpose=purpose,
+        tools=tools,
+        reservation=reservation,
     )
+
+
+def release(call: PreparedCall) -> None:
+    usage.release(call.reservation)
 
 
 def run(
@@ -136,6 +149,7 @@ def run(
         model=model.provider_model,
         messages=call.messages,
         max_tokens=model.max_output_tokens,
+        tools=call.tools,
         api_key=r.api_key,
     )
     parts: list[str] = []
@@ -159,6 +173,7 @@ def run(
         raise
     finally:
         outcome.content = "".join(parts)
+        outcome.tool_calls = result.tool_calls if result is not None else ()
         if result is not None:
             input_tokens, output_tokens = result.input_tokens, result.output_tokens
         else:
@@ -183,8 +198,16 @@ def complete(
     model: AIModel,
     messages: tuple[Message, ...],
     purpose: str = "chat",
+    tools: tuple[ToolSpec, ...] = (),
 ) -> StreamOutcome:
-    call = prepare(workspace=workspace, user=user, model=model, messages=messages, purpose=purpose)
+    call = prepare(
+        workspace=workspace,
+        user=user,
+        model=model,
+        messages=messages,
+        purpose=purpose,
+        tools=tools,
+    )
     outcome = StreamOutcome()
     for _ in run(call, outcome):
         pass

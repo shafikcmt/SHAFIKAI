@@ -12,7 +12,9 @@ from conversations.models import Conversation, Message
 from usage.models import KeySource, Plan, UsageEvent, UsageReservation
 from workspaces.models import Membership, Role, Workspace
 
-pytestmark = pytest.mark.django_db
+# Agent nodes run on a LangGraph worker thread with its own DB connection, so these tests
+# commit for real; serialized_rollback restores the seeded plan and mock model.
+pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 
 
 def parse_sse(chunks) -> list[tuple[str, dict]]:
@@ -93,8 +95,9 @@ def test_streaming_reply_is_saved_with_usage(client: APIClient, ws: Workspace) -
     assert [(m.role, m.status) for m in msgs] == [("user", "complete"), ("assistant", "complete")]
     event = UsageEvent.objects.get()
     assert (event.provider, event.model_key, event.key_source) == ("mock", "mock-small", "platform")
-    assert event.input_tokens == 3 and event.output_tokens > 0
-    assert msgs[1].usage_event_id == event.pk
+    assert event.purpose == "agent"
+    assert event.input_tokens > 3 and event.output_tokens > 0  # includes the PA system prompt
+    assert msgs[1].agent_run.status == "complete" and msgs[1].agent_run.steps == 1
     assert UsageReservation.objects.get().status == UsageReservation.Status.SETTLED
     assert Conversation.objects.get(pk=chat_id).title == "hello there friend"
 
@@ -111,7 +114,8 @@ def test_history_is_sent_on_follow_up(client: APIClient, ws: Workspace, monkeypa
     chat_id = new_chat(client, ws)
     list(send(client, ws, chat_id, "first").streaming_content)
     list(send(client, ws, chat_id, "second").streaming_content)
-    assert seen[1][0] == "first" and seen[1][-1] == "second" and len(seen[1]) == 3
+    assert seen[1][0].startswith("You are Tara")  # persona system prompt
+    assert seen[1][1] == "first" and seen[1][-1] == "second" and len(seen[1]) == 4
 
 
 def test_daily_limit_blocks_before_any_call(client: APIClient, ws: Workspace) -> None:
@@ -165,7 +169,9 @@ def test_cancel_stops_stream(client: APIClient, ws: Workspace) -> None:
     assert rest[-1][0] == "done"
     assert rest[-1][1]["message"]["status"] == "cancelled"
     assert not any(name == "delta" for name, _ in rest)
-    assert UsageEvent.objects.get().outcome == "cancelled"
+    # Cancelled before the model was called: nothing billed, the reservation is given back.
+    assert not UsageEvent.objects.exists()
+    assert UsageReservation.objects.get().status == UsageReservation.Status.RELEASED
 
 
 def test_viewer_cannot_chat(api: APIClient, alice, ws: Workspace, make_user) -> None:
