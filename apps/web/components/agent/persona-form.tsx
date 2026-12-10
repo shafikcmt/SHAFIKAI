@@ -1,10 +1,11 @@
 "use client";
 
-import { ApiError, createAgentClient, type Persona } from "@shafik/api-client";
+import { ApiError, createAgentClient, type Persona, type PersonaVoice } from "@shafik/api-client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
+import { speak } from "@/components/chat/voice-input";
 import { Card, CardTitle } from "@/components/ui/card";
 import { controlClass, Field, FormAlert } from "@/components/ui/field";
 import { t, type Locale } from "@/lib/i18n";
@@ -12,19 +13,68 @@ import { cn } from "@/lib/utils";
 
 const api = createAgentClient();
 
-function Select({ id, label, value, options }: { id: string; label: string; value: string; options: [string, string][] }) {
+/** Common zones for our users; the saved zone and the device's zone are added if missing. */
+const ZONES = [
+  "Asia/Dhaka",
+  "Asia/Kolkata",
+  "Asia/Dubai",
+  "Asia/Riyadh",
+  "Asia/Kuala_Lumpur",
+  "Asia/Singapore",
+  "Europe/London",
+  "America/New_York",
+  "UTC",
+];
+
+const noop = () => () => {};
+
+function deviceZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function Select({
+  id,
+  label,
+  value,
+  options,
+  onChange,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  options: [string, string][];
+  onChange?: (value: string) => void;
+  hint?: string;
+}) {
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium text-fg">
         {label}
       </label>
-      <select id={id} name={id} defaultValue={value} className={cn(controlClass, "h-11 px-3 text-base")}>
+      <select
+        id={id}
+        name={id}
+        defaultValue={value}
+        onChange={onChange ? (e) => onChange(e.target.value) : undefined}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className={cn(controlClass, "h-11 px-3 text-base")}
+      >
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
           </option>
         ))}
       </select>
+      {hint && (
+        <p id={`${id}-hint`} className="text-xs text-muted">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
@@ -34,6 +84,10 @@ export function PersonaForm({ locale, workspaceId, persona }: { locale: Locale; 
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(persona.name);
+  const [voice, setVoice] = useState<PersonaVoice>(persona.voice);
+  // Read on the client only, so the server render and hydration agree.
+  const device = useSyncExternalStore(noop, deviceZone, () => null);
+  const zones = [...new Set([persona.time_zone, ...(device ? [device] : []), ...ZONES])];
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -46,6 +100,8 @@ export function PersonaForm({ locale, workspaceId, persona }: { locale: Locale; 
         personality: f.get("personality") as Persona["personality"],
         language: f.get("language") as Persona["language"],
         instructions: String(f.get("instructions") ?? ""),
+        voice: f.get("voice") as PersonaVoice,
+        time_zone: String(f.get("time_zone") ?? persona.time_zone),
       });
       setState("saved");
       router.refresh();
@@ -92,6 +148,37 @@ export function PersonaForm({ locale, workspaceId, persona }: { locale: Locale; 
             label={t(locale, "replyLanguage")}
             value={persona.language}
             options={(["auto", "en", "bn"] as const).map((l) => [l, t(locale, `lang_${l}`)])}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <Select
+              id="voice"
+              label={t(locale, "voiceStyle")}
+              value={persona.voice}
+              onChange={(v) => setVoice(v as PersonaVoice)}
+              options={(["default", "calm", "bright"] as const).map((v) => [v, t(locale, `voice_${v}`)])}
+            />
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => speak(t(locale, "voicePreviewText").replace("{name}", name || persona.name), voice)}
+              >
+                {t(locale, "previewVoice")}
+              </Button>
+            </div>
+          </div>
+          <Select
+            id="time_zone"
+            label={t(locale, "timeZone")}
+            value={persona.time_zone}
+            hint={t(locale, "timeZoneHint")}
+            options={zones.map((z) => [
+              z,
+              `${z.replace(/_/g, " ")}${z === device ? ` (${t(locale, "deviceZone")})` : ""}`,
+            ])}
           />
         </div>
         <div className="flex flex-col gap-1.5">

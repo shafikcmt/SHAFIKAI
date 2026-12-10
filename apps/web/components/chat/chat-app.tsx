@@ -6,6 +6,7 @@ import {
   type AIModelInfo,
   type ChatMessage,
   type Conversation,
+  type PersonaVoice,
   type StreamEvent,
 } from "@shafik/api-client";
 import {
@@ -31,6 +32,8 @@ interface Props {
   initialConversations: Conversation[];
   models: AIModelInfo[];
   defaultModel: string | null;
+  /** The assistant's name and reading voice, from the assistant page. */
+  assistant: { name: string; voice: PersonaVoice };
 }
 
 const api = createChatClient();
@@ -51,6 +54,7 @@ export function ChatApp({
   initialConversations,
   models,
   defaultModel,
+  assistant,
 }: Props) {
   const [conversations, setConversations] = useState(initialConversations);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -149,7 +153,7 @@ export function ChatApp({
         final.status === "complete" &&
         final.content
       )
-        speak(final.content);
+        speak(final.content, assistant.voice);
     }
   }
 
@@ -309,7 +313,40 @@ export function ChatApp({
           data-testid="chat-log"
         >
           {messages.length === 0 && (
-            <p className="text-sm text-muted">{t(locale, "emptyChat")}</p>
+            <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-8 text-center">
+              <div
+                aria-hidden
+                className="flex h-14 w-14 items-center justify-center rounded-full border border-accent/60 bg-raised font-display text-xl font-bold text-accent"
+              >
+                {assistant.name.charAt(0).toUpperCase()}
+              </div>
+              <h2
+                className="font-display text-lg font-semibold text-fg-strong"
+                data-testid="chat-hello"
+              >
+                {t(locale, "chatHello").replace("{name}", assistant.name)}
+              </h2>
+              {canWrite ? (
+                <>
+                  <p className="text-sm text-muted">{t(locale, "chatHelloSub")}</p>
+                  <ul className="flex w-full flex-col gap-2">
+                    {(["starter1", "starter2", "starter3"] as const).map((key) => (
+                      <li key={key}>
+                        <button
+                          type="button"
+                          onClick={() => setInput(t(locale, key))}
+                          className="w-full rounded-lg border border-line bg-surface-2 px-4 py-2.5 text-left text-sm text-fg hover:border-accent/60 hover:text-fg-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        >
+                          {t(locale, key)}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="text-sm text-muted">{t(locale, "emptyChat")}</p>
+              )}
+            </div>
           )}
           <ol className="flex flex-col gap-4">
             {messages.map((m) => (

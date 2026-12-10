@@ -3,13 +3,16 @@ import { request, type ClientOptions } from "./auth";
 
 export type Personality = "friendly" | "professional" | "concise";
 export type PersonaLanguage = "auto" | "en" | "bn";
+export type PersonaVoice = "default" | "calm" | "bright";
 
 export interface Persona {
   name: string;
   personality: Personality;
   language: PersonaLanguage;
   instructions: string;
-  voice: string;
+  voice: PersonaVoice;
+  /** IANA time zone, e.g. "Asia/Dhaka". */
+  time_zone: string;
 }
 
 export type ApprovalStatus = "pending" | "executed" | "rejected" | "failed";

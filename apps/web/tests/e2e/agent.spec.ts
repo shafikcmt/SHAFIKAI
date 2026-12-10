@@ -15,8 +15,14 @@ test("rename the assistant and see it on the home page", async ({ page }) => {
   await page.getByRole("link", { name: "Your assistant" }).click();
   await page.getByLabel("Assistant name").fill("Mitu");
   await page.getByLabel("Reply language").selectOption("bn");
+  await expect(page.getByLabel("Your time zone")).toHaveValue("Asia/Dhaka");
+  await page.getByLabel("Your time zone").selectOption("Asia/Riyadh");
+  await page.getByLabel("Reading voice").selectOption("calm");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Saved")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Your time zone")).toHaveValue("Asia/Riyadh");
+  await expect(page.getByLabel("Reading voice")).toHaveValue("calm");
 
   await page.getByLabel("Something your assistant should remember").fill("I take tea without sugar");
   await page.getByRole("button", { name: "Add" }).click();
@@ -24,6 +30,13 @@ test("rename the assistant and see it on the home page", async ({ page }) => {
 
   await page.getByRole("link", { name: "PA home" }).click();
   await expect(page.getByTestId("pa-name")).toContainText("Mitu");
+
+  // The chat greets with the new name, and a starter fills the box without sending.
+  await page.getByRole("link", { name: "Chat", exact: true }).click();
+  await expect(page.getByTestId("chat-hello")).toHaveText("Hi, I'm Mitu.");
+  await page.getByRole("button", { name: "Summarize my inbox" }).click();
+  await expect(page.getByLabel("Ask your assistant anything…")).toHaveValue("Summarize my inbox");
+  await expect(page.locator('[data-role="user"]')).toHaveCount(0);
 });
 
 test("a reminder from chat runs only after approval", async ({ page }) => {
