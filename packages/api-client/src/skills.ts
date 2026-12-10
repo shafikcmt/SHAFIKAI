@@ -58,8 +58,10 @@ export const SKILL_TOOLS = [
   { name: "search_notes", risk: "read" },
   { name: "search_knowledge", risk: "read" },
   { name: "list_reminders", risk: "read" },
+  { name: "list_events", risk: "read" },
   { name: "save_note", risk: "write" },
   { name: "create_reminder", risk: "write" },
+  { name: "create_event", risk: "write" },
   { name: "remember", risk: "write" },
 ] as const;
 

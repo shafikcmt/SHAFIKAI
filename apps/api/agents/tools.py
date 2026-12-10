@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from ai_gateway.providers import ToolSpec
+from calendars import services as calendar
 from knowledge import services as knowledge
 from memory import services as memory
 from memory.models import Note
@@ -159,6 +160,64 @@ def _remember_execute(ctx: ToolContext, args: dict) -> str:
     return "Saved to memory."
 
 
+def _events_validate(args: dict) -> tuple[dict, str]:
+    try:
+        days = int(args.get("days") or 7)
+    except (TypeError, ValueError) as exc:
+        raise ToolError("'days' must be a number from 1 to 14.") from exc
+    days = max(1, min(days, 14))
+    return {"days": days}, f"Read your calendar for the next {days} days"
+
+
+def _events_execute(ctx: ToolContext, args: dict) -> str:
+    events, problems = calendar.upcoming(ctx.workspace, ctx.user, days=args["days"])
+    if not events:
+        lines = ["No events in that period." if not problems else "Could not read the calendar."]
+    else:
+        lines = [
+            f"- {e.start}{' (all day)' if e.all_day else f' to {e.end}'}: {e.title}"
+            + (f" @ {e.location}" if e.location else "")
+            for e in events
+        ]
+    return "\n".join(lines + [f"Note: {p}" for p in problems])
+
+
+def _event_validate(args: dict) -> tuple[dict, str]:
+    title = _text(args, "title", 300)
+    try:
+        start = calendar.parse_when(_text(args, "start", 40), "start")
+        end = calendar.parse_when(_text(args, "end", 40), "end")
+    except calendar.CalendarError as exc:
+        raise ToolError(str(exc)) from exc
+    if end <= start:
+        raise ToolError("The event must end after it starts.")
+    if start <= timezone.now():
+        raise ToolError("The event must start in the future.")
+    location = _text(args, "location", 300, required=False)
+    clean = {
+        "title": title,
+        "start": start.isoformat(),
+        "end": end.isoformat(),
+        "location": location,
+    }
+    return clean, f"Add “{title}” to your calendar, {start.isoformat()} to {end.isoformat()}"
+
+
+def _event_execute(ctx: ToolContext, args: dict) -> str:
+    try:
+        account = calendar.first_account(ctx.workspace, ctx.user)
+        event = calendar.create_event(
+            account,
+            title=args["title"],
+            start=datetime.fromisoformat(args["start"]),
+            end=datetime.fromisoformat(args["end"]),
+            location=args.get("location", ""),
+        )
+    except calendar.CalendarError as exc:
+        raise ToolError(str(exc)) from exc
+    return f"Added “{event.title}” to {account.email}."
+
+
 TOOLS: dict[str, Tool] = {
     t.name: t
     for t in [
@@ -193,6 +252,31 @@ TOOLS: dict[str, Tool] = {
             READ,
             _reminders_validate,
             _reminders_execute,
+        ),
+        Tool(
+            "list_events",
+            "List the user's calendar events for the next `days` days (1-14).",
+            _obj({"days": {"type": "integer"}}, []),
+            READ,
+            _events_validate,
+            _events_execute,
+        ),
+        Tool(
+            "create_event",
+            "Add an event to the user's calendar. start/end are ISO 8601 with timezone. "
+            "Needs the user's approval.",
+            _obj(
+                {
+                    "title": {"type": "string"},
+                    "start": {"type": "string"},
+                    "end": {"type": "string"},
+                    "location": {"type": "string"},
+                },
+                ["title", "start", "end"],
+            ),
+            WRITE,
+            _event_validate,
+            _event_execute,
         ),
         Tool(
             "save_note",

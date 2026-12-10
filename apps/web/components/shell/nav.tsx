@@ -12,7 +12,7 @@ const items: { key: MessageKey; href?: string }[] = [
   { key: "navAssistant", href: "/app/assistant" },
   { key: "navTasks", href: "/app/tasks" },
   { key: "navMail", href: "/app/mail" },
-  { key: "navCalendar" },
+  { key: "navCalendar", href: "/app/calendar" },
   { key: "navSkills", href: "/app/skills" },
   { key: "navBilling", href: "/app/billing" },
   { key: "navSettings", href: "/app/settings" },

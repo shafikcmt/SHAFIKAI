@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "billing",
     "platform_admin",
     "mail",
+    "calendars",
 ]
 
 MIDDLEWARE = [
@@ -215,3 +216,10 @@ MICROSOFT_OAUTH_REDIRECT_URI = env(
 # Other mail over IMAP/SMTP with an app password (G1d). Off switch for servers that must not
 # open outbound IMAP/SMTP connections.
 MAIL_IMAP_ENABLED = env_bool("MAIL_IMAP_ENABLED", True)
+
+# Google Calendar (G2) uses the same Google OAuth client as Gmail, with its own callback.
+GOOGLE_CALENDAR_REDIRECT_URI = env(
+    "GOOGLE_CALENDAR_REDIRECT_URI",
+    f"{env('WEB_ORIGIN', 'http://localhost:3000')}/api/calendar/google/callback/",
+)
+CALENDAR_DAYS_AHEAD = int(env("CALENDAR_DAYS_AHEAD", "7"))

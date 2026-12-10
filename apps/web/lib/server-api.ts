@@ -6,6 +6,7 @@ import {
   createBillingClient,
   createChatClient,
   createClient,
+  createCalendarClient,
   createMailClient,
   createPlatformClient,
   createSkillsClient,
@@ -46,6 +47,10 @@ export async function serverPlatformClient() {
 }
 
 /** Mailboxes and synced mail from server components. */
+export async function serverCalendarClient() {
+  return createCalendarClient(await serverOptions());
+}
+
 export async function serverMailClient() {
   return createMailClient(await serverOptions());
 }

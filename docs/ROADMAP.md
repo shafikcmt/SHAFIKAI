@@ -71,8 +71,9 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [ ] Unified inbox across mailboxes; per-mailbox memory/brief toggles; mailbox count limited per plan
 
 ## G2 — Calendar module
-- [ ] Google Calendar (and Microsoft calendar after G1b): read today/upcoming events for the daily brief
-- [ ] Create/update events only through an Approval
+- [x] Google Calendar: Calendar page with today and the next 7 days; events read live, not stored (ADR 0011)
+- [x] Assistant tools: `list_events` (read) and `create_event` (write, runs only after an Approval)
+- [ ] Microsoft calendar, event updates, and today's events in the daily brief
 
 ## M4 — Subscriptions (sandbox only)
 - [x] Plan + entitlements configurable in admin, BDT and USD prices (owner sets Starter/Pro limits and prices)
