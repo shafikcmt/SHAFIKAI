@@ -14,4 +14,6 @@ urlpatterns = [
     path("<uuid:workspace_id>/", include("agents.urls")),
     path("<uuid:workspace_id>/", include("memory.urls")),
     path("<uuid:workspace_id>/", include("tasks.urls")),
+    path("<uuid:workspace_id>/", include("knowledge.urls")),
+    path("<uuid:workspace_id>/", include("skills.urls")),
 ]

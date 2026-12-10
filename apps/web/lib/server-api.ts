@@ -1,6 +1,13 @@
 import "server-only";
 
-import { ApiError, createAgentClient, createChatClient, createClient, type Me } from "@shafik/api-client";
+import {
+  ApiError,
+  createAgentClient,
+  createChatClient,
+  createClient,
+  createSkillsClient,
+  type Me,
+} from "@shafik/api-client";
 import { cookies } from "next/headers";
 
 import { apiBaseUrl } from "@/lib/config";
@@ -23,6 +30,11 @@ export async function serverClient() {
 /** Persona, approvals, memory and task calls from server components. */
 export async function serverAgentClient() {
   return createAgentClient(await serverOptions());
+}
+
+/** Skills, sample replies and knowledge base calls from server components. */
+export async function serverSkillsClient() {
+  return createSkillsClient(await serverOptions());
 }
 
 /** Chat, usage and API-key calls from server components. */

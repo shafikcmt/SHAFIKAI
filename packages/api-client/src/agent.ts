@@ -63,7 +63,7 @@ export interface ToolStep {
   tool: string;
   risk?: string;
   summary?: string;
-  status: "done" | "needs_approval" | "error";
+  status: "done" | "needs_approval" | "would_ask_approval" | "error";
   result: string;
   approval_id?: string;
 }

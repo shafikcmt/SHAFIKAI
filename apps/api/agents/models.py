@@ -55,6 +55,7 @@ class AgentRun(WorkspaceScopedModel):
     tokens = models.PositiveBigIntegerField(default=0)
     log = models.JSONField(default=list, help_text="Tool calls and results, for the UI.")
     stop_reason = models.CharField(max_length=200, blank=True)
+    skill_name = models.CharField(max_length=60, blank=True, help_text="Skill used, if any.")
 
 
 class Approval(WorkspaceScopedModel):

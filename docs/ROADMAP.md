@@ -42,14 +42,15 @@ One milestone per branch (`feat/mN-...`) and PR. A milestone is done only when e
 - [x] Tests: no memory leak across workspaces; tool risk policy enforced
 
 ## M3b — Custom skills and knowledge (see ADR 0001)
-- [ ] Skill model: name, trigger phrases, plain-language steps, optional schedule, allowed tools (mail, calendar, files, web)
-- [ ] Skill runs use the same tool risk policy: read tools allowed, write/send create an Approval
-- [ ] "Test run" shows the result without sending anything
-- [ ] Knowledge base: upload PDF/DOCX/XLSX/TXT, chunk + embed into pgvector, retrieval scoped to workspace
-- [ ] Teach by example: saved sample replies + optional "learn my style from sent mails" (opt-in)
-- [ ] Admin-published skill templates; users copy them into their workspace
-- [ ] Skill and document counts limited per plan
-- [ ] Tests: skills and documents never leak across workspaces
+- [x] Skill model: name, trigger phrases, plain-language steps, optional daily schedule, allowed tools (web, notes, documents, reminders, memory today; mail and calendar tools join with G1/G2)
+- [x] Skill runs use the same tool risk policy: read tools allowed, write/send create an Approval
+- [x] "Test run" shows the result without sending anything
+- [x] Knowledge base: upload PDF/DOCX/XLSX/TXT, chunk + embed into pgvector, retrieval scoped to workspace (scanned PDFs need OCR later)
+- [x] Teach by example: saved sample replies
+- [ ] "Learn my style from sent mails" (opt-in), moves to G1 because it needs Gmail
+- [x] Admin-published skill templates; users copy them into their workspace
+- [x] Skill and document counts limited per plan
+- [x] Tests: skills and documents never leak across workspaces
 
 ## G1 — Gmail module (see ADR 0001)
 - [ ] Google OAuth connect/disconnect; tokens encrypted at rest; disconnect deletes synced data

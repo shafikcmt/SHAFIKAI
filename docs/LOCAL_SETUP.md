@@ -84,6 +84,14 @@ HttpOnly on the web origin and no CORS is needed. Unsafe requests send the `csrf
 - Offline testing with the mock model: put `[tool:NAME {"arg": "value"}]` in a chat message to
   make it call a tool, e.g. `[tool:save_note {"title": "Test"}]`.
 
+## Skills and knowledge (M3b)
+- Skills: Skills page → New skill, or copy a template (templates are published in Django admin).
+  A trigger phrase in chat starts the skill; it can only use its ticked tools. Celery beat checks
+  scheduled skills every 15 minutes; a due skill posts its result into a new chat.
+- Knowledge: upload PDF/DOCX/XLSX/TXT up to `KNOWLEDGE_MAX_UPLOAD_MB` (default 5). Only the
+  extracted text chunks are stored, not the file. Scanned PDFs (images only) are refused for now.
+- Plan limits: `Plan.max_skills` and `Plan.max_documents` (Free: 3 and 5), editable in admin.
+
 ## Free services (default setup)
 Everything runs free by default; each piece is a setting, so it can be upgraded later.
 - **AI model:** the Free plan's default model is `gemini-flash-free` (Gemini free tier, price 0).

@@ -3,7 +3,10 @@ from django.utils import timezone
 
 from ai_gateway.providers import Message
 from audit.services import record
+from knowledge import services as knowledge
 from memory import services as memory
+from skills import prompt as skill_prompt
+from skills.models import Skill
 from workspaces.models import Workspace
 
 from .models import Approval, Persona
@@ -26,7 +29,7 @@ def persona_for(workspace: Workspace, user) -> Persona:
     return persona
 
 
-def system_prompt(*, persona: Persona, user, query: str) -> Message:
+def system_prompt(*, persona: Persona, user, query: str, skill: Skill | None = None) -> Message:
     lines = [
         f"You are {persona.name}, the personal assistant of {user.first_name or 'the user'}.",
         PERSONALITY[persona.personality],
@@ -39,6 +42,14 @@ def system_prompt(*, persona: Persona, user, query: str) -> Message:
     ]
     if persona.instructions:
         lines.append(f"User's instructions for you: {persona.instructions}")
+    if knowledge.has_documents(persona.workspace):
+        lines.append(
+            "The workspace has uploaded documents. Use `search_knowledge` to answer from them "
+            "and name the document you used."
+        )
+    if skill is not None:
+        lines += skill_prompt.skill_lines(skill)
+    lines += skill_prompt.sample_lines(persona.workspace, user, query)
     memories = memory.recall(workspace=persona.workspace, user=user, query=query)
     if memories:
         lines.append("What you remember about the user:")
