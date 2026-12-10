@@ -15,12 +15,12 @@ Next.js + TypeScript + Tailwind + shadcn/ui · Django + DRF · Celery + Redis ·
 Modular Django monolith. No microservices unless an isolation boundary needs it.
 
 ## Commands
-(fill in during M0; keep this section accurate)
-- API tests: `cd apps/api && pytest`
-- API lint: `cd apps/api && ruff check .`
-- Web: `cd apps/web && npm run lint && npm run typecheck && npm test`
-- E2E: `cd apps/web && npx playwright test`
-- Stack: `docker compose -f infra/docker-compose.yml up --build`
+(verified in M0; full guide in `docs/LOCAL_SETUP.md`)
+- API tests: `cd apps/api && uv run pytest` (needs `DATABASE_URL` + `REDIS_URL`)
+- API lint: `cd apps/api && uv run ruff check . && uv run ruff format --check .`
+- Web: `npm run web:lint && npm run web:typecheck && npm run web:test` (from repo root)
+- E2E: `cd apps/web && npm run build && npx playwright test` (API running on :8000)
+- Stack: `docker compose -f infra/docker-compose.yml up --build` (after `cp .env.example .env`)
 
 ## Hard rules
 1. Work on a feature branch per milestone (`feat/mN-short-name`). Never commit to `main`.
