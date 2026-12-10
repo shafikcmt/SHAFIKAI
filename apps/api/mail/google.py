@@ -48,12 +48,20 @@ def new_pkce() -> tuple[str, str]:
     return verifier, challenge.decode()
 
 
-def authorize_url(*, state: str, challenge: str, login_hint: str = "") -> str:
+def authorize_url(
+    *,
+    state: str,
+    challenge: str,
+    login_hint: str = "",
+    scopes: list[str] | None = None,
+    redirect_uri: str | None = None,
+) -> str:
+    """Consent URL. Calendar reuses this with its own scopes and callback."""
     params = {
         "client_id": settings.GOOGLE_OAUTH_CLIENT_ID,
-        "redirect_uri": settings.GOOGLE_OAUTH_REDIRECT_URI,
+        "redirect_uri": redirect_uri or settings.GOOGLE_OAUTH_REDIRECT_URI,
         "response_type": "code",
-        "scope": " ".join(SCOPES),
+        "scope": " ".join(scopes or SCOPES),
         "access_type": "offline",
         "prompt": "consent",
         "include_granted_scopes": "true",
@@ -66,12 +74,19 @@ def authorize_url(*, state: str, challenge: str, login_hint: str = "") -> str:
     return f"{AUTH_URL}?{urlencode(params)}"
 
 
-def exchange_code(code: str, verifier: str) -> dict:
+def exchange_code(
+    code: str,
+    verifier: str,
+    *,
+    scopes: list[str] | None = None,
+    redirect_uri: str | None = None,
+    refused: str = "Please allow both reading and sending mail to connect Gmail.",
+) -> dict:
     data = {
         "code": code,
         "client_id": settings.GOOGLE_OAUTH_CLIENT_ID,
         "client_secret": settings.GOOGLE_OAUTH_CLIENT_SECRET,
-        "redirect_uri": settings.GOOGLE_OAUTH_REDIRECT_URI,
+        "redirect_uri": redirect_uri or settings.GOOGLE_OAUTH_REDIRECT_URI,
         "grant_type": "authorization_code",
         "code_verifier": verifier,
     }
@@ -86,8 +101,8 @@ def exchange_code(code: str, verifier: str) -> dict:
     if "refresh_token" not in body:
         raise GoogleError("Google did not give offline access. Please try connecting again.")
     granted = set(str(body.get("scope", "")).split())
-    if not set(SCOPES) <= granted:
-        raise GoogleError("Please allow both reading and sending mail to connect Gmail.")
+    if not set(scopes or SCOPES) <= granted:
+        raise GoogleError(refused)
     return body
 
 
@@ -101,7 +116,11 @@ def _store_access(mailbox, token: dict) -> str:
 
 
 def access_token(mailbox) -> str:
-    """A valid access token, refreshed when it is about to expire."""
+    """A valid access token, refreshed when it is about to expire.
+
+    Works for any model with the same token fields (Mailbox, CalendarAccount).
+    """
+    label = getattr(mailbox, "service_label", "Gmail")
     if (
         mailbox.access_token_encrypted
         and mailbox.access_token_expires_at
@@ -121,9 +140,9 @@ def access_token(mailbox) -> str:
     except (httpx.HTTPError, ValueError) as exc:
         raise GoogleError("Google did not answer. Please try again.") from exc
     if res.status_code in (400, 401) and body.get("error") == "invalid_grant":
-        raise NeedsReconnect("Gmail access was removed. Please connect the mailbox again.")
+        raise NeedsReconnect(f"{label} access was removed. Please connect it again.")
     if res.status_code != 200 or "access_token" not in body:
-        raise GoogleError("Could not refresh Gmail access.")
+        raise GoogleError(f"Could not refresh {label} access.")
     return _store_access(mailbox, body)
 
 
