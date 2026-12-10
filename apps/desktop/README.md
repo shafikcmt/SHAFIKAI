@@ -1,5 +1,5 @@
-# Desktop companion (placeholder)
+# Shafik AI desktop (Tauri 2)
 
-Tauri 2 thin client of the cloud API, planned for M7 (see docs/ROADMAP.md).
-It will add: user-chosen folder access (read-only by default), push-to-talk, a global hotkey, and an
-approval prompt before any file change, app launch or send. No terminal or script execution.
+Thin Windows client of the cloud API: floating bar, global hotkey, push-to-talk, approvals.
+See [docs/DESKTOP.md](../../docs/DESKTOP.md) for what it does, how it is kept safe, and how to
+build it.
