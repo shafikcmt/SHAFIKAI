@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Personalize your PA</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#070B14}
+a{color:#67E8F9;text-decoration:none}a:hover{color:#A5F3FC}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 24px 28px 36px; font-family: Inter, 'Hind Siliguri', sans-serif; color: #E2E8F0; background: #070B14; display: flex; flex-direction: column; gap: 20px">
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+    <div>
+      <a href="Voice.dc.html" style="font-size: 13px">Back to PA home</a>
+      <h1 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; color: #fff">Personalize your PA</h1>
+      <p style="margin: 4px 0 0; font-size: 14px; color: #94A3B8">নিজের মতো নাম, স্বভাব আর কণ্ঠ দিন। Every user’s PA is their own.</p>
+    </div>
+    <button style="border: 0; background: #22D3EE; color: #041018; border-radius: 8px; padding: 12px 20px; font-size: 14px; font-weight: 600">Save changes</button>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+    <div style="flex: 1.5 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <section style="background: #0C1322; border: 1px solid #1E2B45; border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 16px; color: #fff">Name</h2>
+        <label for="pa-name" style="font-size: 13px; color: #94A3B8">What should your PA be called?</label>
+        <input id="pa-name" value="{{name}}" onChange="{{setName}}" maxlength="24" style="background: #0F1A2E; border: 1px solid #334155; border-radius: 10px; padding: 12px 14px; font-size: 18px; color: #fff">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+          <span style="color: #64748B; padding: 6px 0">Ideas:</span>
+          <sc-for list="{{ideas}}" as="idea" hint-placeholder-count="4">
+            <button onClick="{{idea.pick}}" style="border: 1px solid #1E2B45; background: #0F1A2E; color: #CBD5E1; border-radius: 999px; padding: 6px 12px; font-size: 13px">{{idea.label}}</button>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: #64748B">You will call it by this name, and it signs its replies with it. Your mails still go out under your own name.</p>
+      </section>
+
+      <section style="background: #0C1322; border: 1px solid #1E2B45; border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 16px; color: #fff">Personality</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{tones}}" as="t" hint-placeholder-count="3">
+            <button onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="text-align: left; border: 1px solid {{t.border}}; background: {{t.bg}}; color: #E2E8F0; border-radius: 12px; padding: 14px; min-height: 92px">
+              <div style="font-size: 14px; font-weight: 600; color: #fff">{{t.label}}</div>
+              <div style="font-size: 12px; color: #94A3B8; margin-top: 4px; line-height: 1.5">{{t.desc}}</div>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="background: #0C1322; border: 1px solid #1E2B45; border-radius: 14px; padding: 20px 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <h2 style="margin: 0; font-size: 16px; color: #fff; grid-column: 1 / -1">Voice &amp; language</h2>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #94A3B8">Voice
+          <select style="background: #0F1A2E; border: 1px solid #334155; border-radius: 10px; padding: 11px 12px; font-size: 14px; color: #fff"><option>Calm · female</option><option>Warm · male</option><option>Bright · female</option><option>Deep · male</option></select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #94A3B8">Speaking speed
+          <select style="background: #0F1A2E; border: 1px solid #334155; border-radius: 10px; padding: 11px 12px; font-size: 14px; color: #fff"><option>Normal</option><option>Slow</option><option>Fast</option></select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #94A3B8">Reply language
+          <select style="background: #0F1A2E; border: 1px solid #334155; border-radius: 10px; padding: 11px 12px; font-size: 14px; color: #fff"><option>Same as I speak</option><option>বাংলা</option><option>English</option></select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #94A3B8">Orb colour
+          <select style="background: #0F1A2E; border: 1px solid #334155; border-radius: 10px; padding: 11px 12px; font-size: 14px; color: #fff"><option>Cyan</option><option>Violet</option><option>Amber</option></select>
+        </label>
+        <button style="grid-column: 1 / -1; justify-self: start; border: 1px solid #334155; background: #0F1A2E; color: #E2E8F0; border-radius: 8px; padding: 10px 14px; font-size: 14px">Play a sample</button>
+      </section>
+
+      <section style="background: #0C1322; border: 1px solid #1E2B45; border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 16px; color: #fff">About you (memory)</h2>
+        <p style="margin: 0; font-size: 13px; color: #94A3B8">Things your PA remembers to help you. You can edit or delete any of them.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+          <span style="border: 1px solid #1E2B45; border-radius: 999px; padding: 6px 12px">I run a garments buying house</span>
+          <span style="border: 1px solid #1E2B45; border-radius: 999px; padding: 6px 12px">Karim is my merchandiser</span>
+          <span style="border: 1px solid #1E2B45; border-radius: 999px; padding: 6px 12px">Sign mails as “Shafiq”</span>
+          <button style="border: 1px dashed #334155; background: none; color: #67E8F9; border-radius: 999px; padding: 6px 12px; font-size: 13px">Add</button>
+        </div>
+      </section>
+    </div>
+
+    <aside aria-label="Preview" style="flex: 1 1 340px; min-width: 0; background: #0C1322; border: 1px solid #1E2B45; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: .14em; color: #67E8F9">PREVIEW</div>
+      <div style="width: 150px; height: 150px; border-radius: 50%; border: 1px solid #22D3EE; box-shadow: 0 0 48px #0E7490; background: #0F2235; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 48px; color: #A5F3FC">{{initial}}</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; color: #fff">{{name}}</div>
+      <div style="font-size: 13px; color: #94A3B8">{{toneLabel}} · Calm female voice · বাংলা + English</div>
+      <div style="width: 100%; box-sizing: border-box; text-align: left; border: 1px solid #164E63; background: #0B2230; border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.6">{{sample}}</div>
+      <p style="margin: 0; font-size: 12px; color: #64748B">Push-to-talk only. Your PA never listens in the background.</p>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { name: 'Tara', tone: 'friendly' }; }
+renderVals() {
+const s = this.state;
+const toneDefs = [
+{ id: 'formal', label: 'Formal', desc: 'Polite and precise. Good for office work.' },
+{ id: 'friendly', label: 'Friendly', desc: 'Warm and easy, like a helpful colleague.' },
+{ id: 'short', label: 'Short & direct', desc: 'Only what matters, in few words.' },
+];
+const cur = toneDefs.find((t) => t.id === s.tone) || toneDefs[1];
+const samples = {
+formal: 'Good morning. You have one meeting at 3:00 PM and two tasks due today. A reply to ABC Traders is ready for your approval.',
+friendly: 'সুপ্রভাত! আজ বিকাল ৩টায় একটা call আছে, আর ২টা কাজ বাকি। ABC Traders-এর reply রেডি করে রেখেছি, একবার দেখে নিন।',
+short: '3 PM call. 2 tasks due. ABC Traders reply ready to approve.',
+};
+const name = s.name && s.name.trim() ? s.name : 'Your PA';
+return {
+name: s.name,
+initial: name.charAt(0).toUpperCase(),
+setName: (e) => this.setState({ name: e.target.value }),
+ideas: ['Tara', 'Mitu', 'Nila', 'Rafi'].map((n) => ({ label: n, pick: () => this.setState({ name: n }) })),
+tones: toneDefs.map((t) => ({ ...t, pressed: t.id === s.tone ? 'true' : 'false', border: t.id === s.tone ? '#22D3EE' : '#1E2B45', bg: t.id === s.tone ? '#0B2230' : '#0F1A2E', pick: () => this.setState({ tone: t.id }) })),
+toneLabel: cur.label,
+sample: name + ': ' + samples[cur.id],
+};
+}
+}
+</script>
+</body>
+</html>

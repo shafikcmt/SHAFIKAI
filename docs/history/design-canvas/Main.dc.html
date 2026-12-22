@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>User dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F8}
+a{color:#4338CA;text-decoration:none}a:hover{color:#312E81}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Inter, 'Hind Siliguri', sans-serif; color: #0F172A; background: #F4F5F8">
+  <nav aria-label="Main" style="flex: 1 1 220px; max-width: 260px; background: #0F172A; color: #CBD5E1; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 24px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #4F46E5; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700">S</div>
+      <div style="font-weight: 700; color: #fff; font-size: 16px">Shafik AI</div>
+    </div>
+    <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #1E293B; color: #fff; font-size: 14px; font-weight: 500">Dashboard</a>
+    <a href="Voice.dc.html" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #67E8F9; font-size: 14px">PA home (voice)</a>
+    <a href="#" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px">Inbox summary</a>
+    <a href="#" style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px"><span>Important</span><span style="background: #F59E0B; color: #0F172A; border-radius: 10px; padding: 0 8px; font-size: 12px; font-weight: 600">6</span></a>
+    <a href="Draft.dc.html" style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px"><span>AI drafts</span><span style="background: #334155; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px">3</span></a>
+    <a href="#" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px">Daily summary</a>
+    <a href="Pricing.dc.html" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px">Plan &amp; billing</a>
+    <a href="#" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px">Settings</a>
+    <div style="margin-top: 24px; padding: 14px; border-radius: 10px; background: #1E293B; font-size: 13px; line-height: 1.5">
+      <div style="color: #fff; font-weight: 600">Starter plan</div>
+      <div>42 of 300 AI drafts used</div>
+      <div style="height: 6px; background: #334155; border-radius: 3px; margin-top: 8px"><div style="width: 14%; height: 6px; background: #818CF8; border-radius: 3px"></div></div>
+    </div>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div>
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">Good morning</h1>
+        <p style="margin: 4px 0 0; color: #475569; font-size: 14px">আপনার ইনবক্সের আজকের অবস্থা · Today, 10 Dec</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #E2E8F0; border-radius: 999px; padding: 6px 12px; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #16A34A"></span>you@gmail.com · Connected</div>
+        <div role="group" aria-label="Language" style="display: flex; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden; font-size: 13px">
+          <button style="border: 0; padding: 8px 12px; background: #0F172A; color: #fff">EN</button>
+          <button style="border: 0; padding: 8px 12px; background: #fff; color: #0F172A">বাংলা</button>
+        </div>
+        <a href="Draft.dc.html" style="background: #4F46E5; color: #fff; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600">New mail with AI</a>
+      </div>
+    </header>
+
+    <section aria-label="Today at a glance" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px"><div style="font-size: 13px; color: #475569">Unread today</div><div style="font-size: 28px; font-weight: 700; margin-top: 4px">38</div></div>
+      <div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px"><div style="font-size: 13px; color: #475569">Marked important by AI</div><div style="font-size: 28px; font-weight: 700; margin-top: 4px; color: #B45309">6</div></div>
+      <div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px"><div style="font-size: 13px; color: #475569">Drafts waiting for your approval</div><div style="font-size: 28px; font-weight: 700; margin-top: 4px; color: #4338CA">3</div></div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <div style="flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px 22px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+            <h2 style="margin: 0; font-size: 17px">AI inbox summary</h2>
+            <div style="display: flex; gap: 8px; align-items: center; font-size: 12px; color: #475569">Updated 8:00 AM · 38 mails read<button style="border: 1px solid #CBD5E1; background: #fff; border-radius: 6px; padding: 6px 10px; font-size: 12px">Refresh</button></div>
+          </div>
+          <ul style="margin: 14px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.55; color: #1E293B">
+            <li><b>ABC Traders</b> invoice #4521-এর payment আজকের মধ্যে চেয়েছে।</li>
+            <li>Client <b>Rahim Textiles</b> wants the revised quotation by Thursday.</li>
+            <li>Bank sent a statement and an OTP notice. No action needed.</li>
+            <li>12 newsletters and 9 promotions were grouped and skipped.</li>
+          </ul>
+        </section>
+
+        <section style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px 22px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px">Important mails</h2><a href="#" style="font-size: 13px; font-weight: 500">View all</a></div>
+          <div style="margin-top: 12px; display: flex; flex-direction: column">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #F1F5F9">
+              <div style="flex: 1 1 260px; min-width: 0"><div style="font-size: 14px; font-weight: 600">ABC Traders <span style="font-weight: 400; color: #64748B; font-size: 12px">· 7:42 AM</span></div><div style="font-size: 14px; color: #334155">Payment reminder: Invoice #4521</div></div>
+              <span style="background: #FEF3C7; color: #92400E; border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 500">Deadline today</span>
+              <a href="Draft.dc.html" style="border: 1px solid #C7D2FE; color: #4338CA; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600">Reply with AI</a>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #F1F5F9">
+              <div style="flex: 1 1 260px; min-width: 0"><div style="font-size: 14px; font-weight: 600">Rahim Textiles <span style="font-weight: 400; color: #64748B; font-size: 12px">· Yesterday</span></div><div style="font-size: 14px; color: #334155">Revised quotation needed</div></div>
+              <span style="background: #E0E7FF; color: #3730A3; border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 500">Client asks a question</span>
+              <a href="Draft.dc.html" style="border: 1px solid #C7D2FE; color: #4338CA; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600">Reply with AI</a>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 0">
+              <div style="flex: 1 1 260px; min-width: 0"><div style="font-size: 14px; font-weight: 600">HR Department <span style="font-weight: 400; color: #64748B; font-size: 12px">· Yesterday</span></div><div style="font-size: 14px; color: #334155">মিটিং রবিবার সকাল ১০টায় নিশ্চিত করুন</div></div>
+              <span style="background: #DCFCE7; color: #166534; border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 500">Meeting</span>
+              <a href="Draft.dc.html" style="border: 1px solid #C7D2FE; color: #4338CA; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600">Reply with AI</a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px 22px">
+          <h2 style="margin: 0 0 12px; font-size: 17px">Waiting for approval</h2>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <a href="Draft.dc.html" style="display: block; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; color: #0F172A"><div style="font-size: 13px; font-weight: 600">Re: Payment reminder #4521</div><div style="font-size: 12px; color: #64748B">To accounts@abctraders.com</div></a>
+            <a href="Draft.dc.html" style="display: block; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; color: #0F172A"><div style="font-size: 13px; font-weight: 600">Re: Revised quotation</div><div style="font-size: 12px; color: #64748B">To rahim@rahimtextiles.com · CC 1</div></a>
+          </div>
+          <p style="margin: 12px 0 0; font-size: 12px; color: #475569">AI never sends by itself. You approve every mail.</p>
+        </section>
+        <section style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px 22px">
+          <h2 style="margin: 0 0 14px; font-size: 17px">Usage this month</h2>
+          <div style="font-size: 13px; display: flex; flex-direction: column; gap: 14px">
+            <div><div style="display: flex; justify-content: space-between"><span>AI drafts</span><b>42 / 300</b></div><div style="height: 6px; background: #E2E8F0; border-radius: 3px; margin-top: 6px"><div style="width: 14%; height: 6px; background: #4F46E5; border-radius: 3px"></div></div></div>
+            <div><div style="display: flex; justify-content: space-between"><span>Inbox summaries</span><b>Unlimited</b></div></div>
+            <div><div style="display: flex; justify-content: space-between"><span>Gmail accounts</span><b>1 / 1</b></div><div style="height: 6px; background: #E2E8F0; border-radius: 3px; margin-top: 6px"><div style="width: 100%; height: 6px; background: #B45309; border-radius: 3px"></div></div></div>
+          </div>
+          <a href="Pricing.dc.html" style="display: block; text-align: center; margin-top: 16px; border: 1px solid #C7D2FE; border-radius: 8px; padding: 10px; font-size: 13px; font-weight: 600">Upgrade to Pro</a>
+        </section>
+        <section style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px 22px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px">Daily summary</h2>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #4F46E5">On</label></div>
+          <dl style="margin: 12px 0 0; font-size: 13px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <dt style="color: #64748B">Time</dt><dd style="margin: 0">8:00 AM</dd>
+            <dt style="color: #64748B">Send to</dt><dd style="margin: 0">Email + dashboard</dd>
+            <dt style="color: #64748B">Language</dt><dd style="margin: 0">বাংলা</dd>
+          </dl>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
