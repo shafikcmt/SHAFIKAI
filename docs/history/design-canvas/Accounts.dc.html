@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connected mail accounts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#070B14}
+a{color:#67E8F9;text-decoration:none}a:hover{color:#A5F3FC}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 24px 28px 36px; font-family: Inter, 'Hind Siliguri', sans-serif; color: #E2E8F0; background: #070B14; display: flex; flex-direction: column; gap: 22px">
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+    <div>
+      <a href="Voice.dc.html" style="font-size: 13px">Back to PA home</a>
+      <h1 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; color: #fff">Mail accounts</h1>
+      <p style="margin: 4px 0 0; font-size: 14px; color: #94A3B8">ব্যক্তিগত আর অফিসের mail এক জায়গায়। Tara reads all of them in one unified inbox.</p>
+    </div>
+    <div style="font-size: 13px; color: #CBD5E1; border: 1px solid #1E2B45; border-radius: 8px; padding: 8px 12px">Pro plan · 3 of 3 mailboxes used</div>
+  </header>
+
+  <section aria-label="Connected" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: .14em; color: #67E8F9">CONNECTED</div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; border: 1px solid #1E2B45; border-radius: 12px; padding: 14px 16px; background: #0F1A2E">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: #12203A; color: #A5F3FC; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">G</div>
+          <div style="flex: 1 1 240px; min-width: 0"><div style="font-size: 15px; color: #fff; font-weight: 600; overflow-wrap: anywhere">you@gmail.com</div><div style="font-size: 12px; color: #94A3B8; margin-top: 2px">Personal Gmail · Read + send with approval</div></div>
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #CBD5E1"><span style="width: 7px; height: 7px; border-radius: 4px; background: #22C55E"></span>Syncing</span>
+          <a href="#" style="font-size: 13px">Settings</a>
+          <a href="#" style="font-size: 13px; color: #FCA5A5">Disconnect</a>
+        </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; border: 1px solid #1E2B45; border-radius: 12px; padding: 14px 16px; background: #0F1A2E">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: #12203A; color: #A5F3FC; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">W</div>
+          <div style="flex: 1 1 240px; min-width: 0"><div style="font-size: 15px; color: #fff; font-weight: 600; overflow-wrap: anywhere">shafiq@yourcompany.com</div><div style="font-size: 12px; color: #94A3B8; margin-top: 2px">Office · Google Workspace · Allowed by your company admin</div></div>
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #CBD5E1"><span style="width: 7px; height: 7px; border-radius: 4px; background: #22C55E"></span>Syncing</span>
+          <a href="#" style="font-size: 13px">Settings</a>
+          <a href="#" style="font-size: 13px; color: #FCA5A5">Disconnect</a>
+        </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; border: 1px solid #1E2B45; border-radius: 12px; padding: 14px 16px; background: #0F1A2E">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: #12203A; color: #A5F3FC; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">O</div>
+          <div style="flex: 1 1 240px; min-width: 0"><div style="font-size: 15px; color: #fff; font-weight: 600; overflow-wrap: anywhere">info@yourshop.com.bd</div><div style="font-size: 12px; color: #94A3B8; margin-top: 2px">Office · cPanel mail (IMAP/SMTP) · App password stored encrypted</div></div>
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #CBD5E1"><span style="width: 7px; height: 7px; border-radius: 4px; background: #22C55E"></span>Syncing</span>
+          <a href="#" style="font-size: 13px">Settings</a>
+          <a href="#" style="font-size: 13px; color: #FCA5A5">Disconnect</a>
+        </div>
+  </section>
+
+  <section aria-label="Add a mailbox" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: .14em; color: #67E8F9">ADD A MAILBOX</div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+      <div style="border: 1px solid #1E2B45; border-radius: 12px; padding: 18px; background: #0C1322; display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-size: 16px; color: #fff">Gmail or Google Workspace</h3>
+          <div style="font-size: 13px; color: #94A3B8">@gmail.com or your company domain on Google</div>
+          <ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #CBD5E1; flex: 1"><li>Sign in with Google, no password shared</li><li>Office account: your IT admin may need to allow Shafik AI once</li></ul>
+          <button style="border: 0; background: #22D3EE; color: #041018; border-radius: 8px; padding: 11px; font-size: 14px; font-weight: 600">Connect with Google</button>
+        </div>
+      <div style="border: 1px solid #1E2B45; border-radius: 12px; padding: 18px; background: #0C1322; display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-size: 16px; color: #fff">Microsoft 365 / Outlook</h3>
+          <div style="font-size: 13px; color: #94A3B8">@outlook.com, @hotmail.com or office Microsoft 365</div>
+          <ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #CBD5E1; flex: 1"><li>Sign in with Microsoft, no password shared</li><li>Some companies require admin approval first</li></ul>
+          <button style="border: 1px solid #334155; background: #0F1A2E; color: #E2E8F0; border-radius: 8px; padding: 11px; font-size: 14px; font-weight: 600">Connect with Microsoft</button>
+        </div>
+      <div style="border: 1px solid #1E2B45; border-radius: 12px; padding: 18px; background: #0C1322; display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-size: 16px; color: #fff">Other mail (IMAP/SMTP)</h3>
+          <div style="font-size: 13px; color: #94A3B8">cPanel, Zoho, Yandex or any hosting mail</div>
+          <ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #CBD5E1; flex: 1"><li>Enter server, email and an app password</li><li>Password is encrypted and never shown again</li><li>Settings auto-detected for common hosts</li></ul>
+          <button style="border: 1px solid #334155; background: #0F1A2E; color: #E2E8F0; border-radius: 8px; padding: 11px; font-size: 14px; font-weight: 600">Add with IMAP/SMTP</button>
+        </div>
+    </div>
+  </section>
+
+  <section aria-label="Rules" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+    <div style="border: 1px solid #1E2B45; border-radius: 12px; padding: 16px 18px; background: #0C1322">
+      <h3 style="margin: 0 0 8px; font-size: 15px; color: #fff">Send from the right address</h3>
+      <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #94A3B8">A reply always goes from the mailbox the mail came to. For a new mail, Tara asks which address to use and shows it on the approval card.</p>
+    </div>
+    <div style="border: 1px solid #1E2B45; border-radius: 12px; padding: 16px 18px; background: #0C1322">
+      <h3 style="margin: 0 0 8px; font-size: 15px; color: #fff">Office data stays separate</h3>
+      <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #94A3B8">You can turn off memory or the daily brief per mailbox. Disconnecting deletes that mailbox’s synced data from Shafik AI.</p>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

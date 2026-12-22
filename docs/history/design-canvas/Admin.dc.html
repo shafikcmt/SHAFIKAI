@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+body{margin:0;background:#F4F5F8}
+a{color:#4338CA;text-decoration:none}a:hover{color:#312E81}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Inter, 'Hind Siliguri', sans-serif; color: #0F172A; background: #F4F5F8">
+  <nav aria-label="Admin" style="flex: 1 1 220px; max-width: 260px; background: #0F172A; color: #CBD5E1; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 24px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #F59E0B; color: #0F172A; display: flex; align-items: center; justify-content: center; font-weight: 700">A</div>
+      <div style="font-weight: 700; color: #fff; font-size: 16px">Shafik AI Admin</div>
+    </div>
+    <a href="#" style="display: flex; padding: 10px 12px; border-radius: 8px; background: #1E293B; color: #fff; font-weight: 500; font-size: 14px">Overview</a><a href="#" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px">Users</a><a href="#" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px">Subscriptions</a><a href="#" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px">Payments</a><a href="#" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px">Plans &amp; limits</a><a href="#" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px">AI usage &amp; cost</a><a href="#" style="display: flex; padding: 10px 12px; border-radius: 8px; color: #CBD5E1; font-size: 14px">Audit log</a>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+      <div><h1 style="margin: 0; font-size: 24px">Overview</h1><p style="margin: 4px 0 0; color: #475569; font-size: 14px">December · sample data</p></div>
+      <div style="font-size: 12px; color: #475569; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px 12px; max-width: 420px">Admins see accounts, plans, payments and usage. Mail content is never shown here.</div>
+    </header>
+    <section aria-label="Key numbers" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px"><div style="font-size: 13px; color: #475569">Total users</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">1,240</div></div><div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px"><div style="font-size: 13px; color: #475569">Paying subscribers</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">186</div></div><div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px"><div style="font-size: 13px; color: #475569">Revenue this month</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">৳[AMOUNT]</div></div><div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px"><div style="font-size: 13px; color: #475569">AI cost this month</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">$212</div></div>
+    </section>
+    <section style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px 22px">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 12px">
+        <h2 style="margin: 0; font-size: 17px">Users</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <label style="position: absolute; left: -9999px" for="q">Search users</label>
+          <input id="q" placeholder="Search by email" style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 13px; width: 220px">
+          <label style="position: absolute; left: -9999px" for="pf">Plan</label>
+          <select id="pf" style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; background: #fff"><option>All plans</option><option>Free</option><option>Starter</option><option>Pro</option></select>
+        </div>
+      </div>
+      <div style="overflow-x: auto">
+      <table class="t" style="font-size: 14px">
+        <thead><tr><th scope="col" style="width: 30%; text-align: left; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">User</th><th scope="col" style="width: 12%; text-align: left; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">Plan</th><th scope="col" style="width: 16%; text-align: right; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">AI drafts used</th><th scope="col" style="width: 12%; text-align: right; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">AI cost</th><th scope="col" style="width: 14%; text-align: left; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">Status</th><th scope="col" style="width: 16%; text-align: right; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">Actions</th></tr></thead>
+        <tbody><tr><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><b>rahim@example.com</b></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left">Pro</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">612 / 1,500</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">$4.10</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><span style="background: #DCFCE7; color: #166534; border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 500">Active</span></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right"><span style="display: flex; gap: 12px; justify-content: flex-end"><a href="#">View</a><a href="#" style="color: #B91C1C">Suspend</a></span></td></tr><tr><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><b>nusrat@example.com</b></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left">Starter</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">288 / 300</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">$1.95</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><span style="background: #DCFCE7; color: #166534; border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 500">Active</span></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right"><span style="display: flex; gap: 12px; justify-content: flex-end"><a href="#">View</a><a href="#" style="color: #B91C1C">Suspend</a></span></td></tr><tr><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><b>karim@example.com</b></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left">Starter</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">40 / 300</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">$0.30</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><span style="background: #FEF3C7; color: #92400E; border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 500">Past due</span></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right"><span style="display: flex; gap: 12px; justify-content: flex-end"><a href="#">View</a><a href="#" style="color: #B91C1C">Suspend</a></span></td></tr><tr><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><b>test01@example.com</b></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left">Free</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">20 / 20</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">$0.08</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><span style="background: #FEE2E2; color: #991B1B; border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 500">Suspended</span></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right"><span style="display: flex; gap: 12px; justify-content: flex-end"><a href="#">View</a><a href="#" style="color: #B91C1C">Suspend</a></span></td></tr></tbody>
+      </table>
+      </div>
+    </section>
+    <section style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px 22px">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px"><h2 style="margin: 0; font-size: 17px">Plans &amp; limits</h2><button style="border: 1px solid #CBD5E1; background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 13px">Add plan</button></div>
+      <div style="overflow-x: auto">
+      <table class="t" style="font-size: 14px">
+        <thead><tr><th scope="col" style="width: 18%; text-align: left; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">Plan</th><th scope="col" style="width: 14%; text-align: right; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">Price (BDT)</th><th scope="col" style="width: 14%; text-align: right; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">Price (USD)</th><th scope="col" style="width: 16%; text-align: right; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">AI drafts / month</th><th scope="col" style="width: 14%; text-align: right; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">Summaries</th><th scope="col" style="width: 14%; text-align: right; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">Gmail accounts</th><th scope="col" style="width: 10%; text-align: right; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; color: #64748B; font-weight: 500; font-size: 12px">Edit</th></tr></thead>
+        <tbody><tr><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><b>Free</b></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">৳0</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">$0</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">20</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">3 / day</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">1</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right"><a href="#">Edit</a></td></tr><tr><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><b>Starter</b></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">৳[PRICE]</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">$[PRICE]</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">300</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">Unlimited</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">1</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right"><a href="#">Edit</a></td></tr><tr><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: left"><b>Pro</b></td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">৳[PRICE]</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">$[PRICE]</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">1,500</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">Unlimited</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right">3</td><td style="padding: 12px 8px; border-bottom: 1px solid #F1F5F9; text-align: right"><a href="#">Edit</a></td></tr></tbody>
+      </table>
+      </div>
+      <p style="margin: 12px 0 0; font-size: 12px; color: #64748B">Changes apply from the next billing cycle and are written to the audit log.</p>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

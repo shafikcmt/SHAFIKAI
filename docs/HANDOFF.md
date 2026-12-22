@@ -6,7 +6,7 @@ disagree, trust the code and fix this file.
 
 ## মালিকের জন্য: নতুন অ্যাকাউন্টে যেভাবে শুরু করবেন
 1. নতুন Claude অ্যাকাউন্টে login করে [GitHub connect করুন](https://claude.ai/connect-github) (একই GitHub `shafikcmt`)।
-2. নতুন project বা Claude Code session-এ `shafikcmt/SHAFIKAI` রিপো যোগ করুন। পুরনো চ্যাট পড়াতে চাইলে private history রিপোটাও যোগ করুন।
+2. নতুন project বা Claude Code session-এ `shafikcmt/SHAFIKAI` রিপো যোগ করুন। পুরনো চ্যাট, design আর screenshot একই রিপোর `docs/history/`-তে আছে।
 3. প্রথম message হিসেবে নিচের লেখাটা paste করুন:
 
 ```
@@ -108,8 +108,8 @@ Suggested order. Only the first item was offered to the owner; confirm the order
 Small clean-up: `apps/api/dump.rdb` is an empty Redis dump committed by accident; it can be deleted.
 
 ## Full history
-The complete chats, the approved screen designs and the screenshots are kept in a separate private
-repository, because this repository is public. The planned name is `shafikcmt/shafikai-history`. If a session
-cannot open it, ask the owner to add it. This file is enough to continue without it.
+[`docs/history/`](history/README.md) holds the project chats, the approved screen designs and the screenshots.
+This repository is public by the owner's choice (2026-12-22). The owner plans to make it private before the
+production launch: remind them before the first deploy.
 
 Keep this file current: update it in the same PR whenever a milestone lands or the owner decides something.

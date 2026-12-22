@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PA home voice hub</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#070B14}
+a{color:#67E8F9;text-decoration:none}a:hover{color:#A5F3FC}
+button{font-family:inherit;cursor:pointer}
+@keyframes ring{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+@keyframes bar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.live .ring{animation:ring 2.4s ease-out infinite}
+.live .ring2{animation-delay:.8s}.live .ring3{animation-delay:1.6s}
+.live .wb{animation:bar 1s ease-in-out infinite}
+.wb:nth-child(2n){animation-delay:.2s}.wb:nth-child(3n){animation-delay:.45s}
+@media (prefers-reduced-motion:reduce){.live .ring,.live .wb{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 20px 28px 32px; font-family: Inter, 'Hind Siliguri', sans-serif; color: #E2E8F0; background: #070B14; display: flex; flex-direction: column; gap: 20px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 34px; height: 34px; border-radius: 9px; border: 1px solid #22D3EE; color: #22D3EE; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">S</div>
+      <div><div style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: #fff; letter-spacing: .02em">{{paName}} · your PA</div><div style="font-size: 12px; color: #94A3B8">Mail, calendar, tasks and notes. Talk in Bangla or English.</div></div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px">
+      <div role="group" aria-label="Mic mode" style="display: flex; border: 1px solid #1E2B45; border-radius: 8px; overflow: hidden">
+        <button style="border: 0; padding: 8px 12px; background: #12203A; color: #fff">Push to talk</button>
+        <button style="border: 0; padding: 8px 12px; background: transparent; color: #94A3B8">Hands-free</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; border: 1px solid #1E2B45; border-radius: 999px; padding: 6px 12px; color: #CBD5E1"><span style="width: 8px; height: 8px; border-radius: 4px; background: #22C55E"></span>you@gmail.com</div>
+      <a href="Persona.dc.html" style="border: 1px solid #1E2B45; border-radius: 8px; padding: 8px 12px; color: #CBD5E1">Personalize</a>
+      <a href="Main.dc.html" style="border: 1px solid #1E2B45; border-radius: 8px; padding: 8px 12px; color: #CBD5E1">Dashboard</a>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+    <section aria-label="Today's brief" style="flex: 1 1 280px; min-width: 0; background: #0C1322; border: 1px solid #1E2B45; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: .14em; color: #67E8F9">TODAY’S BRIEF · WED 10 DEC</div>
+      <h2 style="margin: 0; font-size: 18px; color: #fff">4 things for you today</h2>
+      <article style="border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0F1A2E">
+        <div style="font-size: 12px; color: #FCD34D; font-weight: 600">MAIL · DEADLINE</div>
+        <div style="font-size: 14px; font-weight: 600; color: #fff; margin-top: 4px">ABC Traders · Invoice #4521</div>
+        <p style="margin: 4px 0 0; font-size: 13px; line-height: 1.55; color: #94A3B8">আজকের মধ্যে payment confirmation চেয়েছে।</p>
+      </article><article style="border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0F1A2E">
+        <div style="font-size: 12px; color: #A5B4FC; font-weight: 600">CALENDAR · 3:00 PM</div>
+        <div style="font-size: 14px; font-weight: 600; color: #fff; margin-top: 4px">Call with Rahim Textiles</div>
+        <p style="margin: 4px 0 0; font-size: 13px; line-height: 1.55; color: #94A3B8">Revised quotation নিয়ে কথা হবে। Google Meet link mail-এ আছে।</p>
+      </article><article style="border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0F1A2E">
+        <div style="font-size: 12px; color: #86EFAC; font-weight: 600">TASKS · 2 DUE</div>
+        <div style="font-size: 14px; font-weight: 600; color: #fff; margin-top: 4px">Send quotation · Pay electricity bill</div>
+        <p style="margin: 4px 0 0; font-size: 13px; line-height: 1.55; color: #94A3B8">Quotation-এর deadline আজ বিকাল ৫টা।</p>
+      </article><article style="border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0F1A2E">
+        <div style="font-size: 12px; color: #F9A8D4; font-weight: 600">NOTE FROM MEMORY</div>
+        <div style="font-size: 14px; font-weight: 600; color: #fff; margin-top: 4px">Rahim prefers 180 GSM fabric</div>
+        <p style="margin: 4px 0 0; font-size: 13px; line-height: 1.55; color: #94A3B8">You saved this last week. Used in today’s draft.</p>
+      </article>
+      <p style="margin: auto 0 0; font-size: 12px; color: #64748B">Say "tell me more about the call" to hear details.</p>
+    </section>
+
+    <section aria-label="Voice assistant" style="flex: 1.6 1 460px; min-width: 0; background: #0C1322; border: 1px solid #1E2B45; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 18px">
+      <div class="{{orbClass}}" style="position: relative; width: 240px; height: 240px; display: flex; align-items: center; justify-content: center">
+        <div class="ring" style="position: absolute; inset: 0; border-radius: 50%; border: 1px solid #22D3EE"></div>
+        <div class="ring ring2" style="position: absolute; inset: 0; border-radius: 50%; border: 1px solid #818CF8"></div>
+        <div class="ring ring3" style="position: absolute; inset: 0; border-radius: 50%; border: 1px solid #22D3EE"></div>
+        <div style="position: absolute; inset: 28px; border-radius: 50%; border: 1px dashed #1E3A5F"></div>
+        <div style="width: 150px; height: 150px; border-radius: 50%; background: #0F2235; border: 1px solid #22D3EE; box-shadow: 0 0 48px #0E7490; display: flex; align-items: center; justify-content: center; gap: 5px">
+          <span class="wb" style="width: 5px; height: 40px; border-radius: 3px; background: #67E8F9"></span>
+          <span class="wb" style="width: 5px; height: 64px; border-radius: 3px; background: #A5B4FC"></span>
+          <span class="wb" style="width: 5px; height: 48px; border-radius: 3px; background: #67E8F9"></span>
+          <span class="wb" style="width: 5px; height: 72px; border-radius: 3px; background: #A5B4FC"></span>
+          <span class="wb" style="width: 5px; height: 44px; border-radius: 3px; background: #67E8F9"></span>
+          <span class="wb" style="width: 5px; height: 58px; border-radius: 3px; background: #A5B4FC"></span>
+          <span class="wb" style="width: 5px; height: 36px; border-radius: 3px; background: #67E8F9"></span>
+        </div>
+      </div>
+      <div style="text-align: center">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; color: #fff">{{statusTitle}}</div>
+        <div style="font-size: 13px; color: #94A3B8; margin-top: 4px">{{statusHint}}</div>
+      </div>
+      <button onClick="{{toggle}}" aria-pressed="{{listening}}" style="display: flex; align-items: center; gap: 10px; border: 0; border-radius: 999px; padding: 14px 26px; font-size: 15px; font-weight: 600; background: {{micBg}}; color: #041018">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>{{micLabel}}
+      </button>
+      <div style="width: 100%; display: flex; flex-direction: column; gap: 12px">
+        <div style="border: 1px solid #1E2B45; border-radius: 12px; padding: 14px 16px; background: #0F1A2E">
+          <div style="font-size: 12px; color: #64748B; font-weight: 600; letter-spacing: .06em">YOU SAID · LIVE TRANSCRIPT</div>
+          <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: #fff">"{{paName}}, আজ আমার দিনটা কেমন? ABC Traders-কে reply draft করো, CC-তে Karim-কে রাখো। আর বিকাল ৫টায় quotation পাঠানোর reminder দাও।"</p>
+        </div>
+        <div style="border: 1px solid #164E63; border-radius: 12px; padding: 14px 16px; background: #0B2230">
+          <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; letter-spacing: .06em"><span style="color: #67E8F9">{{paNameCaps}}</span><span style="color: #94A3B8">Speaking · Bangla</span></div>
+          <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: #E2E8F0">আজ বিকাল ৩টায় Rahim Textiles-এর সাথে call আছে, আর ২টা task due। ABC Traders-এর reply draft রেডি, Karim CC-তে আছে। বিকাল ৫টার reminder-ও তৈরি। দুটোই ডানদিকে আছে, আপনি approve করলেই হবে।</p>
+        </div>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <section aria-label="Draft waiting for approval" style="background: #0C1322; border: 1px solid #A78BFA; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: .14em; color: #C4B5FD">NEEDS YOUR APPROVAL · 1 OF 2</div><span style="font-size: 12px; color: #FCD34D">Mail · not sent</span></div>
+        <dl style="margin: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 8px; font-size: 13px">
+          <dt style="color: #64748B">To</dt><dd style="margin: 0; color: #fff; overflow-wrap: anywhere">accounts@abctraders.com</dd>
+          <dt style="color: #64748B">CC</dt><dd style="margin: 0; color: #fff; overflow-wrap: anywhere">karim@yourcompany.com</dd>
+          <dt style="color: #64748B">Subject</dt><dd style="margin: 0; color: #fff">Re: Payment reminder #4521</dd>
+        </dl>
+        <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #CBD5E1; border-top: 1px solid #1E2B45; padding-top: 10px">Dear Sir, payment for invoice #4521 has been processed today. Please find the confirmation attached…</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button style="flex: 1 1 140px; border: 0; background: #A78BFA; color: #120A2A; border-radius: 8px; padding: 11px; font-size: 14px; font-weight: 600">Approve &amp; send</button>
+          <a href="Draft.dc.html" style="flex: 1 1 80px; text-align: center; border: 1px solid #334155; color: #E2E8F0; border-radius: 8px; padding: 10px; font-size: 14px">Edit</a>
+          <button style="border: 0; background: none; color: #FCA5A5; padding: 10px 6px; font-size: 14px">Cancel</button>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: #94A3B8">You can also say "approve" or "CC-তে Rahim-কেও দাও". Nothing is sent without your confirmation.</p>
+      </section>
+      <section aria-label="Reminder waiting for approval" style="background: #0C1322; border: 1px solid #A78BFA; border-radius: 14px; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+        <div style="flex: 1 1 160px; min-width: 0"><div style="font-size: 12px; color: #C4B5FD; font-weight: 600; letter-spacing: .06em">2 OF 2 · REMINDER</div><div style="font-size: 14px; color: #fff; margin-top: 4px">Today 5:00 PM · Send quotation to Rahim</div></div>
+        <button style="border: 0; background: #A78BFA; color: #120A2A; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 600">Approve</button>
+        <button style="border: 0; background: none; color: #FCA5A5; padding: 10px 6px; font-size: 14px">Cancel</button>
+      </section>
+      <section aria-label="Try saying" style="background: #0C1322; border: 1px solid #1E2B45; border-radius: 14px; padding: 18px">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: .14em; color: #67E8F9; margin-bottom: 10px">TRY SAYING</div>
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+          <li style="display: flex; gap: 10px"><span style="color: #475569; font-family: 'Space Grotesk', sans-serif">01</span><span>"Tomorrow 11 AM-এ Rahim-এর সাথে meeting রাখো"</span></li>
+          <li style="display: flex; gap: 10px"><span style="color: #475569; font-family: 'Space Grotesk', sans-serif">02</span><span>"Note: client wants delivery by 20 Jan"</span></li>
+          <li style="display: flex; gap: 10px"><span style="color: #475569; font-family: 'Space Grotesk', sans-serif">03</span><span>"What deadlines do I have next week?"</span></li>
+          <li style="display: flex; gap: 10px"><span style="color: #475569; font-family: 'Space Grotesk', sans-serif">04</span><span>"আজকের cotton price web-এ খুঁজে দাও"</span></li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+
+  <section aria-label="Assistant skills" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0C1322; font-size: 14px"><span style="color: #fff">Mail (Gmail)</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8"><span style="width: 7px; height: 7px; border-radius: 4px; background: #22C55E"></span>Connected</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0C1322; font-size: 14px"><span style="color: #fff">Calendar</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8"><span style="width: 7px; height: 7px; border-radius: 4px; background: #22C55E"></span>Connected</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0C1322; font-size: 14px"><span style="color: #fff">Tasks &amp; reminders</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8"><span style="width: 7px; height: 7px; border-radius: 4px; background: #22C55E"></span>On</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0C1322; font-size: 14px"><span style="color: #fff">Notes &amp; memory</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8"><span style="width: 7px; height: 7px; border-radius: 4px; background: #22C55E"></span>On</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0C1322; font-size: 14px"><span style="color: #fff">Daily brief</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8"><span style="width: 7px; height: 7px; border-radius: 4px; background: #22C55E"></span>8:00 AM</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0C1322; font-size: 14px"><span style="color: #fff">Web search</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8"><span style="width: 7px; height: 7px; border-radius: 4px; background: #22C55E"></span>On</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0C1322; font-size: 14px"><span style="color: #fff">Telegram</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8"><span style="width: 7px; height: 7px; border-radius: 4px; background: #64748B"></span>Later</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0C1322; font-size: 14px"><span style="color: #fff">Desktop app</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8"><span style="width: 7px; height: 7px; border-radius: 4px; background: #64748B"></span>Later</span></div></section>
+
+  <section aria-label="What the assistant did" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; color: #94A3B8">
+    <span style="border: 1px solid #1E2B45; border-radius: 999px; padding: 6px 12px">Heard your request</span>
+    <span style="border: 1px solid #1E2B45; border-radius: 999px; padding: 6px 12px">Checked mail, calendar, tasks</span>
+    <span style="border: 1px solid #1E2B45; border-radius: 999px; padding: 6px 12px">Used 1 saved note</span>
+    <span style="border: 1px solid #A78BFA; color: #C4B5FD; border-radius: 999px; padding: 6px 12px">2 actions waiting for you</span>
+    <span style="margin-left: auto; color: #64748B">Voice minutes this month: 18 / 120</span>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paName":{"editor":"text","default":"Tara"},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { listening: true }; }
+renderVals() {
+const on = this.state.listening;
+const pa = this.props.paName ?? 'Tara';
+return {
+paName: pa,
+paNameCaps: pa.toUpperCase(),
+listening: on ? 'true' : 'false',
+orbClass: on ? 'live' : '',
+statusTitle: on ? 'Listening…' : 'Tap the mic and speak',
+statusHint: on ? 'The mic is on only while this is lit. Tap again to stop.' : 'Mic is off. Nothing is recorded until you tap.',
+micLabel: on ? 'Stop listening' : 'Start talking',
+micBg: on ? '#22D3EE' : '#A5F3FC',
+toggle: () => this.setState({ listening: !on }),
+};
+}
+}
+</script>
+</body>
+</html>

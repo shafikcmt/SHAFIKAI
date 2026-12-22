@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skills and training</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#070B14}
+a{color:#67E8F9;text-decoration:none}a:hover{color:#A5F3FC}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 24px 28px 36px; font-family: Inter, 'Hind Siliguri', sans-serif; color: #E2E8F0; background: #070B14; display: flex; flex-direction: column; gap: 20px">
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+    <div>
+      <a href="Voice.dc.html" style="font-size: 13px">Back to PA home</a>
+      <h1 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; color: #fff">Skills &amp; training</h1>
+      <p style="margin: 4px 0 0; font-size: 14px; color: #94A3B8">Tara-কে নতুন কাজ শেখান: steps লিখে, document দিয়ে, বা উদাহরণ দেখিয়ে।</p>
+    </div>
+    <div style="font-size: 13px; color: #CBD5E1; border: 1px solid #1E2B45; border-radius: 8px; padding: 8px 12px">Pro plan · 3 of 10 skills · 3 of 50 documents</div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+    <aside aria-label="My skills" style="flex: 1 1 260px; max-width: 340px; min-width: 0; border: 1px solid #1E2B45; border-radius: 14px; background: #0C1322; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: .14em; color: #67E8F9">MY SKILLS</div>
+      <a href="#" style="display: block; border: 1px solid #22D3EE; background: #0B2230; border-radius: 10px; padding: 12px 14px; color: #E2E8F0"><div style="font-size: 14px; font-weight: 600; color: #fff">Weekly boss report</div><div style="font-size: 12px; color: #94A3B8; margin-top: 2px">Every Friday 5 PM</div></a>
+      <a href="#" style="display: block; border: 1px solid #1E2B45; background: #0F1A2E; border-radius: 10px; padding: 12px 14px; color: #E2E8F0"><div style="font-size: 14px; font-weight: 600; color: #fff">Invoice follow-up</div><div style="font-size: 12px; color: #94A3B8; margin-top: 2px">When I say “payment চেক করো”</div></a>
+      <a href="#" style="display: block; border: 1px solid #1E2B45; background: #0F1A2E; border-radius: 10px; padding: 12px 14px; color: #E2E8F0"><div style="font-size: 14px; font-weight: 600; color: #fff">Meeting prep</div><div style="font-size: 12px; color: #94A3B8; margin-top: 2px">30 min before each meeting</div></a>
+      <button style="border: 1px dashed #334155; background: none; color: #67E8F9; border-radius: 10px; padding: 11px; font-size: 14px">New skill</button>
+    </aside>
+
+    <section aria-label="Skill editor" style="flex: 999 1 560px; min-width: 0; border: 1px solid #1E2B45; border-radius: 14px; background: #0C1322; padding: 20px 22px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+        <h2 style="margin: 0; font-size: 20px; color: #fff">Weekly boss report</h2>
+        <div style="display: flex; gap: 8px"><button style="border: 1px solid #334155; background: #0F1A2E; color: #E2E8F0; border-radius: 8px; padding: 10px 14px; font-size: 14px">Test run</button><button style="border: 0; background: #22D3EE; color: #041018; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600">Save skill</button></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; color: #94A3B8">Say any of these to start it</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="border: 1px solid #1E2B45; color: #E2E8F0; border-radius: 999px; padding: 5px 12px; font-size: 13px">"weekly report"</span><span style="border: 1px solid #1E2B45; color: #E2E8F0; border-radius: 999px; padding: 5px 12px; font-size: 13px">"boss-এর জন্য report বানাও"</span><span style="border: 1px solid #334155; color: #67E8F9; border-radius: 999px; padding: 5px 12px; font-size: 13px">+ Add phrase</span></div></div>
+        <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #94A3B8">Also run automatically
+          <select style="background: #0F1A2E; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #fff"><option>Every Friday at 5:00 PM</option><option>Only when I ask</option><option>Every day at 9:00 AM</option></select>
+        </label>
+      </div>
+      <div>
+        <div style="font-size: 13px; color: #94A3B8; margin-bottom: 8px">Steps (plain language, Bangla or English)</div>
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+          <li style="display: flex; gap: 12px; align-items: flex-start; border: 1px solid #1E2B45; border-radius: 10px; padding: 10px 12px; background: #0F1A2E"><span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #12203A; color: #67E8F9; font-size: 12px; display: flex; align-items: center; justify-content: center">1</span><span style="font-size: 14px; line-height: 1.5">এই সপ্তাহে boss@yourcompany.com থেকে আসা সব mail খুঁজে বের করো।</span></li>
+          <li style="display: flex; gap: 12px; align-items: flex-start; border: 1px solid #1E2B45; border-radius: 10px; padding: 10px 12px; background: #0F1A2E"><span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #12203A; color: #67E8F9; font-size: 12px; display: flex; align-items: center; justify-content: center">2</span><span style="font-size: 14px; line-height: 1.5">Each one: what he asked, and whether it is done (check my sent mails).</span></li>
+          <li style="display: flex; gap: 12px; align-items: flex-start; border: 1px solid #1E2B45; border-radius: 10px; padding: 10px 12px; background: #0F1A2E"><span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #12203A; color: #67E8F9; font-size: 12px; display: flex; align-items: center; justify-content: center">3</span><span style="font-size: 14px; line-height: 1.5">Make a short report with Done / Pending / Blocked sections.</span></li>
+          <li style="display: flex; gap: 12px; align-items: flex-start; border: 1px solid #1E2B45; border-radius: 10px; padding: 10px 12px; background: #0F1A2E"><span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #12203A; color: #67E8F9; font-size: 12px; display: flex; align-items: center; justify-content: center">4</span><span style="font-size: 14px; line-height: 1.5">Draft a reply to him with the report. Keep the tone from my examples.</span></li>
+        </ol>
+        <button style="margin-top: 8px; border: 0; background: none; color: #67E8F9; padding: 6px 0; font-size: 13px">Add step</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; border-top: 1px solid #1E2B45; padding-top: 14px">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 13px; color: #94A3B8">What this skill may use</div>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #22D3EE"><span>Read mail<span style="display: block; font-size: 12px; color: #64748B">All connected mailboxes</span></span></label>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #22D3EE"><span>Draft mail<span style="display: block; font-size: 12px; color: #64748B">Sending still needs your approval</span></span></label>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox"  style="width: 18px; height: 18px; accent-color: #22D3EE"><span>Calendar<span style="display: block; font-size: 12px; color: #64748B">Not needed for this skill</span></span></label>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox"  style="width: 18px; height: 18px; accent-color: #22D3EE"><span>Files &amp; web search<span style="display: block; font-size: 12px; color: #64748B">Off</span></span></label>
+        </div>
+        <div style="border: 1px solid #164E63; background: #0B2230; border-radius: 12px; padding: 14px 16px; font-size: 13px; line-height: 1.6">
+          <div style="font-size: 12px; font-weight: 600; letter-spacing: .06em; color: #67E8F9; margin-bottom: 6px">LAST TEST RUN</div>
+          Found 7 mails from boss. 5 done, 2 pending. Draft “Weekly update: 5 done, 2 pending” is waiting in your approval queue.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px">
+    <section aria-label="Knowledge base" style="flex: 1 1 420px; min-width: 0; border: 1px solid #1E2B45; border-radius: 14px; background: #0C1322; padding: 18px 20px">
+      <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: .14em; color: #67E8F9">KNOWLEDGE BASE</div><button style="border: 1px solid #334155; background: #0F1A2E; color: #E2E8F0; border-radius: 8px; padding: 8px 12px; font-size: 13px">Upload document</button></div>
+      <p style="margin: 8px 0 4px; font-size: 13px; color: #94A3B8">Tara answers from these when you or a mail asks about your business.</p>
+      <div style="display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #1E2B45; padding: 10px 0; font-size: 14px"><span style="color: #fff">Company profile.pdf</span><span style="font-size: 12px; color: #94A3B8">12 pages · ready</span></div><div style="display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #1E2B45; padding: 10px 0; font-size: 14px"><span style="color: #fff">Price list 2026.xlsx</span><span style="font-size: 12px; color: #94A3B8">3 sheets · ready</span></div><div style="display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #1E2B45; padding: 10px 0; font-size: 14px"><span style="color: #fff">Customer FAQ (বাংলা).docx</span><span style="font-size: 12px; color: #94A3B8">Reading…</span></div>
+    </section>
+    <section aria-label="Teach by example" style="flex: 1 1 420px; min-width: 0; border: 1px solid #1E2B45; border-radius: 14px; background: #0C1322; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: .14em; color: #67E8F9">TEACH BY EXAMPLE</div>
+      <label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #22D3EE">Learn my writing style from my last 30 sent mails</label>
+      <div style="border: 1px solid #1E2B45; border-radius: 10px; padding: 12px 14px; background: #0F1A2E; font-size: 13px; line-height: 1.55"><div style="color: #94A3B8; font-size: 12px; margin-bottom: 4px">Saved example · payment reminder</div>“Dear Sir, a gentle reminder that invoice #… is due on … Kindly confirm the payment date.”</div>
+      <button style="align-self: flex-start; border: 1px dashed #334155; background: none; color: #67E8F9; border-radius: 8px; padding: 8px 12px; font-size: 13px">Add an example reply</button>
+      <p style="margin: 0; font-size: 12px; color: #64748B">This is not retraining the AI model. Tara follows your steps, documents and examples each time.</p>
+    </section>
+  </div>
+
+  <section aria-label="Ready-made skills" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: .14em; color: #67E8F9">READY-MADE SKILLS · FROM SHAFIK AI</div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+      <div style="border: 1px solid #1E2B45; border-radius: 14px; background: #0C1322; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-size: 14px; font-weight: 600; color: #fff">Daily inbox cleanup</div><div style="font-size: 12px; color: #94A3B8; line-height: 1.5; flex: 1">Sorts newsletters, flags anything urgent, archives promotions after you approve.</div><button style="align-self: flex-start; border: 1px solid #334155; background: #0F1A2E; color: #E2E8F0; border-radius: 8px; padding: 8px 12px; font-size: 13px">Use template</button></div>
+      <div style="border: 1px solid #1E2B45; border-radius: 14px; background: #0C1322; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-size: 14px; font-weight: 600; color: #fff">Client follow-up</div><div style="font-size: 12px; color: #94A3B8; line-height: 1.5; flex: 1">Finds clients who have not replied in 3 days and drafts a polite reminder.</div><button style="align-self: flex-start; border: 1px solid #334155; background: #0F1A2E; color: #E2E8F0; border-radius: 8px; padding: 8px 12px; font-size: 13px">Use template</button></div>
+      <div style="border: 1px solid #1E2B45; border-radius: 14px; background: #0C1322; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-size: 14px; font-weight: 600; color: #fff">Meeting notes to tasks</div><div style="font-size: 12px; color: #94A3B8; line-height: 1.5; flex: 1">Turns meeting notes into tasks with due dates and reminders.</div><button style="align-self: flex-start; border: 1px solid #334155; background: #0F1A2E; color: #E2E8F0; border-radius: 8px; padding: 8px 12px; font-size: 13px">Use template</button></div>
+      <div style="border: 1px solid #1E2B45; border-radius: 14px; background: #0C1322; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-size: 14px; font-weight: 600; color: #fff">Bill &amp; payment tracker</div><div style="font-size: 12px; color: #94A3B8; line-height: 1.5; flex: 1">Collects bills from mail and reminds you before each due date.</div><button style="align-self: flex-start; border: 1px solid #334155; background: #0F1A2E; color: #E2E8F0; border-radius: 8px; padding: 8px 12px; font-size: 13px">Use template</button></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
