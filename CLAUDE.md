@@ -6,6 +6,7 @@ Clients: web (Next.js) first, Telegram later, Windows desktop (Tauri thin client
 Brand name is configurable (`APP_BRAND_NAME`); do not hardcode "Nexora" or any brand.
 
 ## Source of truth
+- `docs/HANDOFF.md` — start here in a new session: current state, owner decisions, what is next
 - `docs/ARCHITECTURE.md` — system design
 - `docs/ROADMAP.md` — milestones and acceptance criteria
 Keep docs in sync with code. Record big decisions in `docs/adr/NNNN-title.md`.
